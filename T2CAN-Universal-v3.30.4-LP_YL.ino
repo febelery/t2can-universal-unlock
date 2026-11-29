@@ -66,7 +66,7 @@
 #include "text_format_arduino.h"
 #include "json_writer_arduino.h"
 
-#define FW_VERSION "v3.30.3"
+#define FW_VERSION "v3.30.4"
 
 #include "continuous_ap_fsm_pure.h"
 #include "t2can_core_state.h"
@@ -80,6 +80,8 @@
 #include "vehicle_logic.h"
 #include "continuous_ap_runtime.h"
 #include "preheat_runtime.h"
+#include "lighting/lighting_runtime.h"
+#include "eap_anti_restart.h"
 #include "web_api.h"
 #include "can_runtime.h"
 #include "can_usb_logger_task.h"
@@ -87,11 +89,11 @@
 void setup() {
   bootTime = millis();
   Serial.begin(115200);
-  canUsbLoadMode();
-  setCanTxAdministrativeHold(false);
   delay(100); // Boot settle retained for behavior compatibility; CAN startup is not held here
 
   rtcBootCount++;
+  Serial.printf("@RADIO,%s,reset=%u,boot=%lu\n",S3XY_RADIO_DIAGNOSTIC,(unsigned)esp_reset_reason(),(unsigned long)rtcBootCount);
+  s3xyRadioTrace("boot");
 #if T2CAN_SERIAL_DIAGNOSTICS
   esp_reset_reason_t reset_reason = esp_reset_reason();
   Serial.printf("\n=== T2CAN Unified BOOT ===\n");
@@ -168,6 +170,9 @@ void setup() {
     }
   }
 
+  canUsbLoadMode();
+  setCanTxAdministrativeHold(false);
+
   canTxBarrierMutex = xSemaphoreCreateMutex();
   if (!canTxBarrierMutex) {
     T2CAN_SERIAL_PRINTLN("CAN TX recovery barrier allocation failed! Rebooting...");
@@ -201,6 +206,10 @@ void setup() {
   nvsSchemaRead();
   (void)(featureConfigMigrateToSchema2() && featureConfigMigrateToSchema3());
   featureCfgLoad();
+  fsdSettingsLoad();
+  dcasLoad();
+  eapNrLoad();
+  lightingSettingsLoad();
   continuousApControlLoad();
   nagCfgLoad();
   summonCfgLoad();
@@ -210,13 +219,16 @@ void setup() {
   autoLaneChangeLabCfgLoadAndMigrate();
   countryOverrideCfgLoad();
   r79CfgLoad();
+  parkTxLoad();
   s3xyAutoLoadConfig();
   preheatMenuLoad();
   nvsSchemaFinalize();
   canBusOffPersistenceLoad();
   if (labMenuEnabled) {
     researchCaptureInit();
-    driverMonitorCaptureInit();
+    // Never spend 56 KiB of internal radio RAM on an optional boot recorder.
+    // PSRAM recording is preserved; explicit capture can still allocate later.
+    driverMonitorCaptureInit(false);
   } else {
     T2CAN_SERIAL_PRINTLN("CAN Research Capture: LAB OFF · resources not allocated");
     T2CAN_SERIAL_PRINTLN("Driver Monitoring Capture: LAB OFF · resources not allocated");
@@ -320,6 +332,8 @@ void setup() {
   }
 
   T2CAN_SERIAL_PRINTF("[BOOT] CAN RX tasks started at %lu ms\n", (unsigned long)(millis() - bootTime));
+
+  if (!lightingStartSavedSettings()) T2CAN_SERIAL_PRINTLN("Lighting task creation failed");
 
   // Start Wi-Fi/web after the CAN receive path is live.
   BaseType_t retWeb = xTaskCreatePinnedToCore(webTask, "web", 8192, nullptr, 1, &webTaskHandle, 0);
