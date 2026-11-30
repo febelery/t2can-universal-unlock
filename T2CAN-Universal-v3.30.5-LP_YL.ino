@@ -66,7 +66,7 @@
 #include "text_format_arduino.h"
 #include "json_writer_arduino.h"
 
-#define FW_VERSION "v3.30.4"
+#define FW_VERSION "v3.30.5"
 
 #include "continuous_ap_fsm_pure.h"
 #include "t2can_core_state.h"
@@ -333,7 +333,9 @@ void setup() {
 
   T2CAN_SERIAL_PRINTF("[BOOT] CAN RX tasks started at %lu ms\n", (unsigned long)(millis() - bootTime));
 
-  if (!lightingStartSavedSettings()) T2CAN_SERIAL_PRINTLN("Lighting task creation failed");
+  // Lighting runs independently; a failed optional task leaves controls unavailable.
+  lightingTaskReady=xTaskCreatePinnedToCore(lightingTask,"lighting",4096,nullptr,1,nullptr,0)==pdPASS;
+  if(!lightingTaskReady)T2CAN_SERIAL_PRINTLN("Lighting task creation failed");
 
   // Start Wi-Fi/web after the CAN receive path is live.
   BaseType_t retWeb = xTaskCreatePinnedToCore(webTask, "web", 8192, nullptr, 1, &webTaskHandle, 0);
