@@ -16,6 +16,23 @@
 
 注意：上表中的 13/14、9/10 是**车辆连接器引脚编号**，不是 ESP32 GPIO 编号（GPIO 映射见 `pin_config.h`，勿混淆）。
 
+## 实车车型环境（Ground Truth）
+
+- 车型：**2022 款 Model Y 标准续航（RWD）**，Standard 3/Y Body+Chassis 拓扑；不是 Model Y L，不是老款 Model S。
+- TLSSC 相关事实：
+  - 本车原生 `0x331 DAS_autopilotConfig` 为 **DLC 6**。固件按 6/8 双长度设计；缓存与补发必须保留真实长度，**不得补齐成 8 字节**（P4can-universal-noreboot-plus 实车修正记录：8 字节帧冷唤醒会被车机丢弃，见其 `tlssc_norestart.h` 与 CHANGELOG）。
+  - 0x331 走 CAN B（Chassis）；目标使用场景为 `bannedCar + tlsscRestoreEnabled`（被封车辆 + TLSSC 恢复）。
+  - YL / Party / VH 路径不适用于本车，仅作代码回归用途（见下节）。
+
+## 供电方式（Ground Truth）
+
+- T2CAN 设备由**扶手箱内 USB 接口供电**。
+- 对测试与行为评估的含义：
+  - 车辆休眠时扶手箱 USB 可能断电，设备随之**冷启动**；唤醒后走「上电窗口 + NVS 缓存」路径。不得假设设备在整个休眠期间保持在线。
+  - 设备上电时机取决于 USB 供电时序，可能晚于车机（MCU）启动；补发窗口与 MCU 读配置的时序竞态必须按此评估，不得假设设备先于 MCU 就绪。
+  - 「休眠唤醒重新开窗」路径只覆盖休眠期间 USB 仍供电的情形；实车验收必须分别覆盖「休眠断电冷启动」与「休眠不断电唤醒」两种情形。
+  - USB 实际断电/保持行为未实测前，以上按「可能断电」保守处理。
+
 ## 对测试与评估的要求
 
 - 编写或评估任何测试（`tests/` 下的 host 测试、台架/实车验证）时，RX/TX 通道路由必须按上述接线判断：Body 报文只应出现在 CAN A，Chassis 报文只应出现在 CAN B。

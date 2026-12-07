@@ -19,6 +19,7 @@ bool activeProfileUsesYlTopology(){return vehicleProfileUsesYlTopology(activeVeh
 bool canTxAdministrativeHold=false,passive=false,mcpReady=true,twaiReady=true,admission=true,writeOk=true;
 bool tlsscRestoreEnabled=true;
 uint32_t now=100,mcpTxOk=0,mcpTxFail=0;uint8_t mcpTxFailConsecutive=0;
+volatile uint32_t lastCanBFrameMs=0;uint32_t canRecoveryWakeCount=0;
 struct Barrier{uint32_t epoch=3;uint8_t freshMask=3;}canTxBarrierState;
 uint32_t millis(){return now;}
 bool canUsbPassive(){return passive;}
@@ -43,6 +44,8 @@ struct{MCP2515::ERROR sendMessage(const can_frame*f){assert(f->can_id==0x331);ca
 int twai_transmit(const twai_message_t*f,int){assert(f->identifier==0x331&&!f->extd&&!f->rtr);capture(f->data,f->data_length_code,2);return txResult;}
 void canATraceRecordTx(const can_frame*,McpTxResultReason,MCP2515::ERROR,int){}
 void canBTraceRecordTx(const twai_message_t*,int,int){}
+MCP2515::ERROR parkTxMcpSend(const can_frame*f,bool){return Can_A.sendMessage(f);}
+int parkTxTwaiTransmit(const twai_message_t*f,int,bool){return twai_transmit(f,0);}
 std::map<std::string,int64_t> numbers;
 struct JsonWriterArduino{void beginObject(const char*){}void endObject(){}void boolean(const char*k,bool v){numbers[k]=v;}void u32(const char*k,uint32_t v){numbers[k]=v;}void i32(const char*k,int32_t v){numbers[k]=v;}void string(const char*,const char*){}};
 #include "tlssc_restore.h"
@@ -50,6 +53,7 @@ struct JsonWriterArduino{void beginObject(const char*){}void endObject(){}void b
 void boot(bool erase=true,uint8_t profile=3){
  if(erase){blobs.clear();writes=0;}activeVehicleProfile=profile;activeVehicleTopology=vehicleProfileDefaultTopology(profile);
  now=100;held=inRx=passive=canTxAdministrativeHold=false;mcpReady=twaiReady=admission=writeOk=tlsscRestoreEnabled=true;
+ lastCanBFrameMs=0;canRecoveryWakeCount=0;
  canTxBarrierState={3,3};txResult=ESP_OK;eapNrLoad();
 }
 void rx(uint8_t dlc=8){uint8_t data[8]={0xb4,1,2,3,4,5,6,7};inRx=true;eapNrObserve331(tlsscRestoreBus(),0x331,dlc,data,3,now);inRx=false;}
@@ -104,5 +108,20 @@ int main(){
  boot();rx();writeOk=false;eapNrPersistFrame();assert(writes==1&&!eapNrState.persisted);eapNrPersistFrame();assert(writes==1);now+=1000;writeOk=true;eapNrPersistFrame();assert(writes==2&&eapNrState.persisted);
  boot();blobs["eapFrame"]={1,2,3};eapNrLoad();assert(!eapNrState.valid);
  boot();seed();activeVehicleTopology=0;eapNrLoad();assert(!eapNrState.valid);
- puts("PASS real T2CAN Restore echo/cache/replay: six profiles, both buses, DLC6/8, gates, flash deferral, freshness, cadence, bounds, busy errors and rollover");
+ // Wake coverage: replay only yields to stock when the echo actually reached the bus.
+ boot();seed();boot(false);rx();auto n0=sent;eapNrNoteEcho(false);eapNrTick();assert(sent==n0+1);
+ eapNrNoteEcho(true);now+=50;n0=sent;eapNrTick();assert(sent==n0);
+ // Bus idle >=6 s latches; recovery reopens the expired window at 50 ms cadence.
+ boot();seed();boot(false);eapNrTick();now+=60000;eapNrTick();assert(eapNrState.expired);
+ lastCanBFrameMs=now;now+=7000;eapNrTick();assert(eapNrState.idleLatched);
+ lastCanBFrameMs=now;now+=100;n0=sent;eapNrTick();assert(sent==n0+1&&!eapNrState.expired&&eapNrState.wakeRearms>=1);
+ now+=50;n0=sent;eapNrTick();assert(sent==n0+1);
+ now+=49;n0=sent;eapNrTick();assert(sent==n0);
+ // Recovery wake counter and 0x331 gap both reopen the window; epoch change resets the burst budget.
+ boot();seed();boot(false);eapNrTick();now+=60000;eapNrTick();assert(eapNrState.expired);
+ ++canRecoveryWakeCount;now+=100;n0=sent;eapNrTick();assert(sent==n0+1&&!eapNrState.expired);
+ boot();seed();boot(false);rx();eapNrTick();now+=60000;eapNrTick();assert(eapNrState.expired);
+ now+=100;rx();eapNrNoteEcho(false);n0=sent;eapNrTick();assert(sent==n0+1&&eapNrState.wakeRearms>=1);
+ boot();seed();boot(false);eapNrTick();canTxBarrierState.epoch=4;now+=100;n0=sent;eapNrTick();assert(sent==n0+1&&eapNrState.burst==1);
+ puts("PASS real T2CAN Restore echo/cache/replay: six profiles, both buses, DLC6/8, gates, flash deferral, freshness, cadence, bounds, busy errors, rollover and wake re-arm");
 }

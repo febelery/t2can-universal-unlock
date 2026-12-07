@@ -457,8 +457,9 @@ static void canTaskMcp(void* arg) {
         stock.identifier = 0x331u;
         stock.data_length_code = rxf.can_dlc;
         memcpy(stock.data, rxf.data, rxf.can_dlc);
-        tlsscRestoreObserve(stock,countryRxEpoch,prefetchedRxMs[bi]);
+        const bool tlsscEchoOk = tlsscRestoreObserve(stock,countryRxEpoch,prefetchedRxMs[bi]);
         eapNrObserve331(1u,stock.identifier,stock.data_length_code,stock.data,countryRxEpoch,prefetchedRxMs[bi]);
+        eapNrNoteEcho(tlsscEchoOk);
       }
       
       if (partyId == 0x7FF && rxf.can_dlc == 8)
@@ -721,8 +722,9 @@ static void canTaskTwai(void* arg) {
           break;
         case 0x331:
           if (activeCanBIsChassis() && !f.extd && !f.rtr) {
-            tlsscRestoreObserve(f,countryRxEpoch,stockRxMs);
+            const bool tlsscEchoOk = tlsscRestoreObserve(f,countryRxEpoch,stockRxMs);
             eapNrObserve331(2u,f.identifier,f.data_length_code,f.data,countryRxEpoch,stockRxMs);
+            eapNrNoteEcho(tlsscEchoOk);
           }
           break;
         // Model YL/public-DBC reference: UI_driverAssistMapData road context.

@@ -30,16 +30,20 @@ static esp_err_t tlsscRestoreTransmitLocked(const twai_message_t &frame,uint8_t 
   return result;
 }
 // Classic stock-follow echo; the startup cache/replay is serviced separately.
-static void tlsscRestoreObserve(const twai_message_t &src,uint32_t epoch,uint32_t receivedMs){
+// Returns true when the bus carries a valid SELF_DRIVING copy for this frame:
+// either stock already is 0x1B, or our patched echo was enqueued successfully.
+static bool tlsscRestoreObserve(const twai_message_t &src,uint32_t epoch,uint32_t receivedMs){
   if(src.extd||src.rtr||src.identifier!=0x331u||(src.data_length_code!=6u&&src.data_length_code!=8u)||
-     epoch==0u||uint32_t((uint32_t)millis()-receivedMs)>100u)return;
-  if(!canTxBarrierMutex||xSemaphoreTake(canTxBarrierMutex,0)!=pdTRUE)return;
+     epoch==0u||uint32_t((uint32_t)millis()-receivedMs)>100u)return false;
+  if(!canTxBarrierMutex||xSemaphoreTake(canTxBarrierMutex,0)!=pdTRUE)return false;
   const uint8_t bus=tlsscRestoreBus();
+  bool ok=(src.data[0]&0x3fu)==0x1bu;
   if(bus!=0u&&tlsscRestoreEnabled&&tlsscRestoreTransportLocked(epoch)&&(src.data[0]&0x3fu)!=0x1bu&&
      (bus!=2u||twaiNonSummonAdmissionOpen())){
     twai_message_t out=src;out.flags=0;out.data[0]=(out.data[0]&0xc0u)|0x1bu;
-    (void)tlsscRestoreTransmitLocked(out,bus);
+    ok=tlsscRestoreTransmitLocked(out,bus)==ESP_OK;
   }
   xSemaphoreGive(canTxBarrierMutex);
+  return ok;
 }
 
