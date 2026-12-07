@@ -1,4 +1,6 @@
 #pragma once
+#ifndef T2CAN_FIXED_POINT_PURE_H
+#define T2CAN_FIXED_POINT_PURE_H
 
 #include <cstddef>
 #include <cstdint>
@@ -128,3 +130,5 @@ static inline bool parseUnsignedCentiPure(const char *text, uint16_t &out,
   out = (uint16_t)centi;
   return true;
 }
+
+#endif // T2CAN_FIXED_POINT_PURE_H

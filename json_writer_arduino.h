@@ -1,4 +1,6 @@
 #pragma once
+#ifndef T2CAN_JSON_WRITER_ARDUINO_H
+#define T2CAN_JSON_WRITER_ARDUINO_H
 #include "fixed_point_pure.h"
 
 // Shared compact JSON emitter for dashboard/API status payloads.
@@ -114,3 +116,5 @@ private:
 };
 
 #undef T2CAN_JSON_NOINLINE
+
+#endif // T2CAN_JSON_WRITER_ARDUINO_H

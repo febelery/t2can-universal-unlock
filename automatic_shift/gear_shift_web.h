@@ -1,6 +1,9 @@
 #pragma once
 
-#include "json_writer_arduino.h"
+// JsonWriterArduino is provided by the sketch (json_writer_arduino.h is
+// included before web_api.h). Do not re-include it here: the Arduino build
+// copies sketch headers into the build cache, and a second inclusion chain
+// can defeat #pragma once across the two physical copies.
 
 static String gearShiftHex(const uint8_t *data,uint8_t dlc){String result;char value[4];for(uint8_t i=0;i<dlc&&i<8;i++){snprintf(value,sizeof(value),"%02X",data[i]);if(i)result+=' ';result+=value;}return result;}
 static bool gearShiftBoolArg(const char *name, bool &out) {
