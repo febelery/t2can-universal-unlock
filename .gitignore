@@ -1,0 +1,13 @@
+# Python test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Firmware build outputs (Compile-T2CAN-Variants.cmd/.ps1)
+build_variants/
+Final-Build/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.swp
