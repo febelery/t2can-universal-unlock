@@ -78,6 +78,19 @@ int main(){
   assert(parkTxTwaiTransmit(&y,0,false,true)!=ESP_OK);
  }
  can_frame sa={0x3DB,8,{}};assert(parkTxMcpSend(&sa,true)!=MCP2515::ERROR_OK);
+ // Gear-shift exemption: only checksum-valid 0x229 DLC3/8 or 0x678 DLC7 on CAN A.
+ reset();parkTxSetEnabled(true);parkTxObserve(true,false);parkTxService();assert(parkTxIsBlocked());
+ uint8_t g229[8]={};g229[1]=3;g229[2]=1;g229[0]=gearshift::v12Checksum(0,3);
+ can_frame g={0x229,3,{}};memcpy(g.data,g229,3);
+ assert(parkTxMcpSend(&g,false,true)==MCP2515::ERROR_OK);
+ assert(parkTxMcpSend(&g)!=MCP2515::ERROR_OK);
+ can_frame g8={0x229,8,{}};memcpy(g8.data,g229,8);assert(parkTxMcpSend(&g8,false,true)==MCP2515::ERROR_OK);
+ can_frame bad={0x229,3,{0,3,1}};assert(parkTxMcpSend(&bad,false,true)!=MCP2515::ERROR_OK);
+ can_frame wrongId={0x22A,3,{}};memcpy(wrongId.data,g229,3);assert(parkTxMcpSend(&wrongId,false,true)!=MCP2515::ERROR_OK);
+ can_frame wrongDlc={0x229,7,{}};memcpy(wrongDlc.data,g229,7);assert(parkTxMcpSend(&wrongDlc,false,true)!=MCP2515::ERROR_OK);
+ twai_message_t gb={0x229,3,false,false,{}};memcpy(gb.data,g229,3);assert(parkTxTwaiTransmit(&gb,0)!=ESP_OK);
+ uint8_t g678[7]={};g678[1]=3;for(int i=2;i<7;++i)g678[i]=i;g678[0]=gearshift::sum8(g678+1,6,0x7E);
+ can_frame g6={0x678,7,{}};memcpy(g6.data,g678,7);assert(parkTxMcpSend(&g6,false,true)==MCP2515::ERROR_OK);
  // Known P stays blocked on invalid/stale gear; only a real non-P observation releases it.
  reset();parkTxSetEnabled(true);SummonConfirmedGearLatchPure latch={};
  SummonGearDecisionPure gear={};gear.valid=true;gear.parked=true;gear.source=SUMMON_GEAR_118;gear.observedMs=100;
@@ -109,7 +122,7 @@ with tempfile.TemporaryDirectory() as td:
  subprocess.run([os.environ.get('CXX','g++'),'-std=c++17','-Wall','-Wextra','-Werror','-Wno-unused-function','-fsanitize=address,undefined','-I',str(root),str(p/'park.cpp'),'-o',str(p/'park')],check=True)
  subprocess.run([str(p/'park')],check=True)
 # Guard every physical enqueue: no direct feature path may evade the common boundary.
-for p in list(root.glob('*.h'))+list((root/'lighting').glob('*.h')):
+for p in list(root.glob('*.h'))+list((root/'lighting').glob('*.h'))+list((root/'automatic_shift').glob('*.h')):
  if p.name=='park_tx_block.h':continue
  s=p.read_text(encoding='utf8')
  assert not re.search(r'\btwai_transmit\s*\(|Can_A\.sendMessage\s*\(',s),p

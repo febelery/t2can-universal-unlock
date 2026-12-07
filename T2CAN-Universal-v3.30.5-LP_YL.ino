@@ -83,6 +83,7 @@
 #include "lighting/lighting_runtime.h"
 #include "eap_anti_restart.h"
 #include "summon_range_unlock.h"
+#include "automatic_shift/gear_shift_runtime.h"
 #include "web_api.h"
 #include "can_runtime.h"
 #include "can_usb_logger_task.h"
@@ -211,6 +212,7 @@ void setup() {
   dcasLoad();
   eapNrLoad();
   sruLoad();
+  gearShiftConfigLoad();
   lightingSettingsLoad();
   continuousApControlLoad();
   nagCfgLoad();
@@ -334,6 +336,11 @@ void setup() {
   }
 
   T2CAN_SERIAL_PRINTF("[BOOT] CAN RX tasks started at %lu ms\n", (unsigned long)(millis() - bootTime));
+
+  // Gear shift runs independently at 10 ms service cadence; a failed optional
+  // task leaves the feature unavailable without affecting the CAN RX path.
+  if (xTaskCreatePinnedToCore(gearShiftTask, "autoShift", 12288, nullptr, 2, nullptr, 0) != pdPASS)
+    T2CAN_SERIAL_PRINTLN("Gear shift task creation failed");
 
   // Lighting runs independently; a failed optional task leaves controls unavailable.
   lightingTaskReady=xTaskCreatePinnedToCore(lightingTask,"lighting",4096,nullptr,1,nullptr,0)==pdPASS;

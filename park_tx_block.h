@@ -1,6 +1,7 @@
 #pragma once
 #include "park_tx_block_pure.h"
 #include "summon_range_unlock_pure.h"
+#include "automatic_shift/gear_shift_pure.h"
 // Publish from decoded gear/Summon state; never infer P from missing traffic.
 static portMUX_TYPE parkTxMux=portMUX_INITIALIZER_UNLOCKED;
 static bool parkTxEnabled=false,parkTxConfirmedPark=false,parkTxSummoning=false;
@@ -38,12 +39,21 @@ static bool parkTxSave(bool enabled){
   if(saved)parkTxSetEnabled(enabled);
   xSemaphoreGive(canTxBarrierMutex);if(saved)parkTxService();return saved;
 }
-static bool parkTxAllowed(uint8_t bus,uint32_t id,uint8_t dlc,bool ext,bool rtr,const uint8_t *data,bool restoreSource,bool sruSource=false){
+// Gear-shift exemption shape: CAN A, checksum-valid stock-template-derived
+// 0x229 (DLC 3/8) or 0x678 (DLC 7) standard data frames only.
+static bool parkTxGearShiftFrameAllowed(uint8_t bus,uint32_t id,uint8_t dlc,bool ext,bool rtr,const uint8_t *data){
+  if(bus!=1u||ext||rtr||!data)return false;
+  if(id==0x229u&&(dlc==3u||dlc==8u))return gearshift::validTemplate229(data,dlc);
+  if(id==0x678u&&dlc==7u)return gearshift::validTemplate678(data,dlc);
+  return false;
+}
+static bool parkTxAllowed(uint8_t bus,uint32_t id,uint8_t dlc,bool ext,bool rtr,const uint8_t *data,bool restoreSource,bool sruSource=false,bool gearShiftSource=false){
   if(__atomic_load_n(&parkTxPurgePending,__ATOMIC_ACQUIRE))return false;
   if(!parkTxIsBlocked())return true;
   const uint8_t restoreBus=activeProfileTlsscRestoreSupported()?(activeProfileUsesYlTopology()?1u:2u):0u;
   return parkTxRestoreFramePure(restoreSource,bus,restoreBus,id,dlc,ext,rtr,data)||
-      parkTxSummonRangeFramePure(sruSource,bus,id,dlc,ext,rtr);
+      parkTxSummonRangeFramePure(sruSource,bus,id,dlc,ext,rtr)||
+      (gearShiftSource&&parkTxGearShiftFrameAllowed(bus,id,dlc,ext,rtr,data));
 }
 // Single final admission boundary for ordinary and direct feature sends.
 static esp_err_t parkTxTwaiTransmit(const twai_message_t *msg,TickType_t wait,bool restoreSource=false,bool summonRangeSource=false){
@@ -51,8 +61,8 @@ static esp_err_t parkTxTwaiTransmit(const twai_message_t *msg,TickType_t wait,bo
   if(!parkTxAllowed(2u,msg->identifier,msg->data_length_code,msg->extd,msg->rtr,msg->data,restoreSource,summonRangeSource))return ESP_ERR_INVALID_STATE;
   return twai_transmit(msg,wait);
 }
-static MCP2515::ERROR parkTxMcpSend(const struct can_frame *msg,bool restoreSource=false){
+static MCP2515::ERROR parkTxMcpSend(const struct can_frame *msg,bool restoreSource=false,bool gearShiftSource=false){
   if(!msg||(msg->can_id&CAN_ERR_FLAG)!=0u)return MCP2515::ERROR_FAIL;
-  if(!parkTxAllowed(1u,msg->can_id&CAN_EFF_MASK,msg->can_dlc,(msg->can_id&CAN_EFF_FLAG)!=0u,(msg->can_id&CAN_RTR_FLAG)!=0u,msg->data,restoreSource))return MCP2515::ERROR_FAIL;
+  if(!parkTxAllowed(1u,msg->can_id&CAN_EFF_MASK,msg->can_dlc,(msg->can_id&CAN_EFF_FLAG)!=0u,(msg->can_id&CAN_RTR_FLAG)!=0u,msg->data,restoreSource,false,gearShiftSource))return MCP2515::ERROR_FAIL;
   return Can_A.sendMessage(msg);
 }

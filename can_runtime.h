@@ -27,6 +27,9 @@ static void invalidateCanTxStateInternal(uint8_t invalidatedBusMask) {
   const bool barrierLocked = canTxBarrierMutex &&
                              xSemaphoreTake(canTxBarrierMutex, portMAX_DELAY) == pdTRUE;
   if (barrierLocked) {
+    // Gear shift: recovery clears observers/templates/candidates but keeps the
+    // consumed brake epoch; a recovery can never create a new brake press.
+    gearShiftInvalidateInputs();
     const uint8_t preserved = canTxPreservedFreshMaskPure(
         canTxBarrierState.freshMask, invalidatedBusMask, physicalFreshMask);
     canTxBarrierInvalidatePreservePure(canTxBarrierState, preserved);
@@ -440,6 +443,9 @@ static void canTaskMcp(void* arg) {
       // 11-bit DATA frames. Aggregate telemetry still counts rejected frames.
       if ((rxf.can_id & 0xC0000000UL) != 0) continue;
       const uint16_t partyId = (uint16_t)(rxf.can_id & 0x7FF);
+      // Gear-shift observers: BODY identity = 0. Passive telemetry only.
+      gearHintDisplayObserveRaw(0u, partyId, rxf.can_dlc,
+          (rxf.can_id & CAN_EFF_FLAG) != 0, (rxf.can_id & CAN_RTR_FLAG) != 0, rxf.data);
       if(rxf.can_id<=0x7ffu)fsdSettingsObserve(1u,partyId,rxf.can_dlc,rxf.data,countryRxEpoch,prefetchedRxMs[bi]);
       if(rxf.can_id<=0x7ffu)lightingObservePhysical(0u,partyId,rxf.can_dlc,rxf.data,countryRxEpoch,prefetchedRxMs[bi]);
       if (!activeProfileIsModelS2017()) continuousApObserveStock(0, partyId, rxf.data, rxf.can_dlc, countryRxEpoch, prefetchedRxMs[bi]);
@@ -670,6 +676,8 @@ static void canTaskTwai(void* arg) {
       // Only standard 11-bit DATA frames may reach Tesla decoders or TX paths.
       if (!canUsbPassive() && !f.extd && !f.rtr) {
         canTxMarkFresh(CAN_TX_FRESH_VH);
+        // Gear-shift observers: CHASSIS identity = 1. Passive telemetry only.
+        gearHintDisplayObserveRaw(1u, f.identifier, f.data_length_code, false, false, f.data);
       dcasObserve(2u,f.identifier,f.data_length_code,f.extd,f.rtr,f.data,countryRxEpoch,stockRxMs);
         bootCaptureObserveVhFrame(f.identifier, f.data_length_code);
         researchCaptureObserveVh((uint16_t)f.identifier, f.data_length_code, f.data);

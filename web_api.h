@@ -5899,6 +5899,8 @@ static void httpResetRuntimeStats() {
   server.send(200, "application/json", "{\"ok\":true,\"action\":\"runtime-stats-reset\"}");
 }
 
+#include "automatic_shift/gear_shift_web.h"
+
 static void webTask(void *arg) {
   T2CAN_SERIAL_PRINTLN("WiFi: Starting AP...");
   WiFi.disconnect(true);
@@ -5963,6 +5965,8 @@ static void webTask(void *arg) {
     server.on("/api/summon/tlssc-noa-block", HTTP_POST, httpSummonTlsscNoaBlock);
     server.on("/api/summon-range/stats", HTTP_GET, httpSummonRangeStats);
     server.on("/api/summon-range/update", HTTP_POST, httpSummonRangeUpdate);
+    server.on("/api/smartshift/stats", HTTP_GET, httpGearShiftStatus);
+    server.on("/api/smartshift/update", HTTP_POST, httpGearShiftConfig);
     server.on("/api/blinkA/stats", HTTP_GET, httpBlinkAStats);
     server.on("/api/blinkA/enable", HTTP_POST, httpBlinkAEnable);
     server.on("/api/blinkA/disable", HTTP_POST, httpBlinkADisable);
