@@ -66,12 +66,6 @@ jobs:
           ls -la dist
           sha256sum dist/* | tee dist/SHA256SUMS.txt
 
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: t2can-v3.31-firmware
-          path: dist/*
-
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
