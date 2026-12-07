@@ -67,6 +67,17 @@ int main(){
    }
   }
  }
+ // Summon range unlock exemption: only tagged 0x3DB DLC8 on CAN B passes while Summon-blocked.
+ reset();parkTxSetEnabled(true);parkTxObserve(false,true);parkTxService();assert(parkTxIsBlocked());
+ twai_message_t s={0x3DB,8,false,false,{1,2,3,4,5,6,7,8}};
+ assert(parkTxTwaiTransmit(&s,0,false,true)==ESP_OK);
+ assert(parkTxTwaiTransmit(&s,0)!=ESP_OK);
+ for(int bad=0;bad<4;++bad){auto y=s;
+  if(bad==0){y.identifier=0x3DC;}if(bad==1){y.data_length_code=6;}
+  if(bad==2){y.extd=true;}if(bad==3){y.rtr=true;}
+  assert(parkTxTwaiTransmit(&y,0,false,true)!=ESP_OK);
+ }
+ can_frame sa={0x3DB,8,{}};assert(parkTxMcpSend(&sa,true)!=MCP2515::ERROR_OK);
  // Known P stays blocked on invalid/stale gear; only a real non-P observation releases it.
  reset();parkTxSetEnabled(true);SummonConfirmedGearLatchPure latch={};
  SummonGearDecisionPure gear={};gear.valid=true;gear.parked=true;gear.source=SUMMON_GEAR_118;gear.observedMs=100;

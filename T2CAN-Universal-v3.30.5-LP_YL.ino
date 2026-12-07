@@ -82,6 +82,7 @@
 #include "preheat_runtime.h"
 #include "lighting/lighting_runtime.h"
 #include "eap_anti_restart.h"
+#include "summon_range_unlock.h"
 #include "web_api.h"
 #include "can_runtime.h"
 #include "can_usb_logger_task.h"
@@ -209,6 +210,7 @@ void setup() {
   fsdSettingsLoad();
   dcasLoad();
   eapNrLoad();
+  sruLoad();
   lightingSettingsLoad();
   continuousApControlLoad();
   nagCfgLoad();

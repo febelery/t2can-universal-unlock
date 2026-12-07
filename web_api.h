@@ -4552,6 +4552,14 @@ static void httpParkTxBlockUpdate(){
   if(!parkTxSave(enabled)){server.send(503,"application/json","{\"error\":\"save-failed-or-busy\"}");return;}
   httpParkTxBlockStats();
 }
+static void httpSummonRangeStats(){
+  String json;JsonWriterArduino jw(json);jw.boolean("ok",true);sruStatsAppend(jw);jw.finish();server.send(200,"application/json",json);
+}
+static void httpSummonRangeUpdate(){
+  bool enabled;if(server.args()!=1||!httpBoolArg("enabled",enabled)){server.send(400,"application/json","{\"error\":\"invalid-enabled\"}");return;}
+  if(!sruSave(enabled)){server.send(503,"application/json","{\"error\":\"save-failed\"}");return;}
+  httpSummonRangeStats();
+}
 static void httpR79Stats() { server.send(200, "application/json", r79StatsToJson()); }
 
 
@@ -5953,6 +5961,8 @@ static void webTask(void *arg) {
     server.on("/api/summon/tlssc-disable", HTTP_POST, httpSummonTlsscDisable);
     server.on("/api/summon/tlssc-highway-gate", HTTP_POST, httpSummonTlsscHighwayGate);
     server.on("/api/summon/tlssc-noa-block", HTTP_POST, httpSummonTlsscNoaBlock);
+    server.on("/api/summon-range/stats", HTTP_GET, httpSummonRangeStats);
+    server.on("/api/summon-range/update", HTTP_POST, httpSummonRangeUpdate);
     server.on("/api/blinkA/stats", HTTP_GET, httpBlinkAStats);
     server.on("/api/blinkA/enable", HTTP_POST, httpBlinkAEnable);
     server.on("/api/blinkA/disable", HTTP_POST, httpBlinkADisable);

@@ -727,6 +727,12 @@ static void canTaskTwai(void* arg) {
             eapNrNoteEcho(tlsscEchoOk);
           }
           break;
+        case 0x309:
+          if (activeCanBIsChassis() && !f.extd && !f.rtr) sruObserveLocation(f,stockRxMs);
+          break;
+        case 0x3DB:
+          if (activeCanBIsChassis() && !f.extd && !f.rtr) sruObservePhone(f,stockRxMs);
+          break;
         // Model YL/public-DBC reference: UI_driverAssistMapData road context.
         case 0x238:
           if (activeProfileIsModelS2017() && f.data_length_code == 8u)
@@ -788,6 +794,7 @@ static void canTaskTwai(void* arg) {
     continuousApService(ContApRoute::ChassisB);
     tsl9InputServiceCanB();
     eapNrTick();
+    sruTick();
     const uint32_t captureNow = (uint32_t)millis();
     researchCaptureTick(captureNow);
     driverMonitorCaptureTick(captureNow);
