@@ -33,6 +33,13 @@
   - 「休眠唤醒重新开窗」路径只覆盖休眠期间 USB 仍供电的情形；实车验收必须分别覆盖「休眠断电冷启动」与「休眠不断电唤醒」两种情形。
   - USB 实际断电/保持行为未实测前，以上按「可能断电」保守处理。
 
+## 构建方式（Ground Truth）
+
+- **禁止推送远端，除非用户明确要求**。`git push`（含 tag 推送）必须先得到用户当次明确指令；不得以 CI、同步、收尾等理由自行推送。本地 commit 不受此限。
+- **不要在本地编译固件**。本机网络下载 Arduino 工具链极慢，固件构建一律走 GitHub Actions（`.github/workflows/build.yml`，仓库 `febelery/t2can-universal-unlock`）。
+- **构建与版本 tag 关联**：推送 `v*` tag 才触发编译并发布同名 Release；main 的普通推送（含临时推送）不编译。也可在 Actions 页手动触发（workflow_dispatch）。产物：`T2CAN-Universal-v3.31-LP_YL.OTA.bin`（网页升级，仅 app 分区）与 `T2CAN-Universal-v3.31-LP_YL.FULLFLASH.merged.bin`（16MB 整片线刷），附 SHA256SUMS.txt。
+- 不要为本地编译安装 arduino-cli / esp32 core / mcp2515 库；本地验证仅限 host 测试（`python3 tests/*.py`）与面板重建（`python3 tools/build_dashboard.py`）。
+
 ## 对测试与评估的要求
 
 - 编写或评估任何测试（`tests/` 下的 host 测试、台架/实车验证）时，RX/TX 通道路由必须按上述接线判断：Body 报文只应出现在 CAN A，Chassis 报文只应出现在 CAN B。
