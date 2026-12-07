@@ -1,0 +1,85 @@
+name: Build firmware
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install arduino-cli
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_Linux_64bit.tar.gz \
+            | tar -xz -C "$HOME/.local/bin" arduino-cli
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Cache ESP32 toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.arduino15
+          key: arduino15-esp32-3.3.12-${{ runner.os }}
+
+      - name: Install ESP32 core and MCP2515 library
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.12
+          mkdir -p "$HOME/Arduino/libraries"
+          git clone --depth 1 https://github.com/autowp/arduino-mcp2515 "$HOME/Arduino/libraries/arduino-mcp2515"
+
+      - name: Regenerate embedded dashboards
+        run: |
+          pip install zopfli
+          python3 tools/build_dashboard.py
+
+      - name: Stage sketch
+        run: |
+          mkdir -p stage/T2CAN-Universal-v3.31-LP_YL
+          tar --exclude=.git --exclude=stage --exclude=build_variants --exclude=Final-Build \
+              --exclude=__pycache__ -cf - . | tar -xf - -C stage/T2CAN-Universal-v3.31-LP_YL
+
+      - name: Compile
+        run: |
+          arduino-cli compile \
+            --fqbn 'esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB,USBMode=hwcdc,CDCOnBoot=cdc,DFUOnBoot=default,MSCOnBoot=default,DebugLevel=none,EraseFlash=none,EventsCore=1,LoopCore=1,JTAGAdapter=default,UploadMode=default' \
+            --build-path "$PWD/build-cache" \
+            --output-dir "$PWD/artifacts" \
+            stage/T2CAN-Universal-v3.31-LP_YL
+
+      - name: Collect binaries
+        run: |
+          mkdir -p dist
+          cp artifacts/T2CAN-Universal-v3.31-LP_YL.ino.bin dist/T2CAN-Universal-v3.31-LP_YL.OTA.bin
+          if [ -f artifacts/T2CAN-Universal-v3.31-LP_YL.ino.merged.bin ]; then
+            cp artifacts/T2CAN-Universal-v3.31-LP_YL.ino.merged.bin dist/T2CAN-Universal-v3.31-LP_YL.FULLFLASH.merged.bin
+          else
+            ESPTOOL=$(find "$HOME/.arduino15/packages/esp32/tools/esptool_py" -name esptool -type f | head -1)
+            (cd build-cache && "$ESPTOOL" --chip esp32s3 merge_bin -o "$GITHUB_WORKSPACE/dist/T2CAN-Universal-v3.31-LP_YL.FULLFLASH.merged.bin" @flash_args)
+          fi
+          ls -la dist
+          sha256sum dist/* | tee dist/SHA256SUMS.txt
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: t2can-v3.31-firmware
+          path: dist/*
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v3.31-build.${{ github.run_number }}
+          name: v3.31 CI build ${{ github.run_number }}
+          body: |
+            Automated build of ${{ github.sha }}.
+            - OTA.bin: web upload (app partition only)
+            - FULLFLASH.merged.bin: full 16MB flash (first install / recovery)
+            See SHA256SUMS.txt for checksums.
+          files: dist/*
