@@ -3469,9 +3469,7 @@ static void httpRoot() {
   server.sendHeader("Content-Encoding", "gzip");
   server.sendHeader("Cache-Control", "no-store");
   server.sendHeader("Content-Language", dashboardLanguageCode());
-  if (dashboardLanguage == 2u)
-    server.send_P(200, "text/html", (const char*)INDEX_HTML_TW_GZ, INDEX_HTML_TW_GZ_LEN);
-  else if (dashboardLanguage == 1u)
+  if (dashboardLanguage == 1u)
     server.send_P(200, "text/html", (const char*)INDEX_HTML_ZH_GZ, INDEX_HTML_ZH_GZ_LEN);
   else
     server.send_P(200, "text/html", (const char*)INDEX_HTML_GZ, INDEX_HTML_GZ_LEN);

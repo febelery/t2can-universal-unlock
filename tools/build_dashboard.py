@@ -110,7 +110,7 @@ def render_header(payload: bytes, raw_len: int, minified_len: int, source_name: 
         + "\n".join(rows)
         + "\n};\n"
         + f"static const size_t {symbol}_LEN = {len(payload)};\n"
-        + ('\n#include "index_html_zh.h"\n#include "index_html_tw.h"\n' if include_locales else "")
+        + ('\n#include "index_html_zh.h"\n' if include_locales else "")
     )
 
 
@@ -140,8 +140,6 @@ def build_dashboard(source_path: Path, header: Path, symbol: str = "INDEX_HTML_G
 def main() -> None:
     build_dashboard(ROOT / "zh-CN/dashboard_source.zh-CN.html", ROOT / "index_html_zh.h",
                     "INDEX_HTML_ZH_GZ")
-    build_dashboard(ROOT / "zh-TW/dashboard_source.zh-TW.html", ROOT / "index_html_tw.h",
-                    "INDEX_HTML_TW_GZ")
     build_dashboard(SOURCE, HEADER, include_locales=True)
 
 

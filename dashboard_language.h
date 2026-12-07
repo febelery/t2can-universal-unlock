@@ -1,10 +1,11 @@
 #pragma once
 
 // The web task owns this preference and serves the selected dashboard.
+// zh-TW was removed in v3.31; a stored TW preference migrates to zh-CN.
 static uint8_t dashboardLanguage = 0u;
 
 static const char *dashboardLanguageCode() {
-  return dashboardLanguage == 2u ? "zh-TW" : dashboardLanguage == 1u ? "zh-CN" : "en";
+  return dashboardLanguage == 1u ? "zh-CN" : "en";
 }
 
 static void dashboardLanguageLoad() {
@@ -12,12 +13,12 @@ static void dashboardLanguageLoad() {
   dashboardLanguage = 0u;
   if (!prefs.begin("features", true)) return;
   const uint8_t stored = prefs.getUChar("uiLanguage", 0u);
-  if (prefs.ok() && stored <= 2u) dashboardLanguage = stored;
+  if (prefs.ok() && stored <= 2u) dashboardLanguage = stored == 2u ? 1u : stored;
 }
 
 static bool dashboardLanguageSave(uint8_t language) {
   Preferences prefs;
-  if (language > 2u || !prefs.begin("features", false)) return false;
+  if (language > 1u || !prefs.begin("features", false)) return false;
   const bool saved = prefs.putUChar("uiLanguage", language) == sizeof(uint8_t) &&
                      prefs.getUChar("uiLanguage", 255u) == language;
   prefs.end();
@@ -41,11 +42,11 @@ static void httpDashboardLanguageUpdate() {
     return;
   }
   const String language = server.arg("language");
-  if (language != "en" && language != "zh-CN" && language != "zh-TW") {
+  if (language != "en" && language != "zh-CN") {
     server.send(400, "application/json", "{\"error\":\"invalid-language\"}");
     return;
   }
-  if (!dashboardLanguageSave(language == "zh-TW" ? 2u : language == "zh-CN" ? 1u : 0u)) {
+  if (!dashboardLanguageSave(language == "zh-CN" ? 1u : 0u)) {
     server.send(503, "application/json", "{\"error\":\"language-save-failed\"}");
     return;
   }

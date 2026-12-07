@@ -151,3 +151,22 @@
   const s=await(await original('/api/r79/stats')).json();return new Response(JSON.stringify({...s,smartSummonSupported:supported,smartSummonEnabled:enabled&&supported}),{status:200,headers:{'Content-Type':'application/json'}});
  };
 })();
+
+// v3.31 features: SmartShift, summon range unlock, TLSSC no-reboot replay telemetry.
+(()=>{
+ const original=window.fetch;
+ const send=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}});
+ const ss={enabled:false,protocol:'AUTO',requireSeatbelt:true,requireSteering:false,steeringFallback:false,parkSteeringFallback:false,maxSpeedKph:8,hardCutSpeedKph:10,cooldownMs:200,parkConfirmDeg:15,driveReverseConfirmDeg:30,obstacleConfirmDeg:30,obstacleThresholdCm:60};
+ let sruOn=false;
+ const ssStats=()=>({ok:true,schema:'t2can.gear-shift.control.v1',executionEnabled:ss.enabled,displayOnly:!ss.enabled,controlPermission:ss.enabled,profileSupported:true,protocol:ss.protocol,source:'',target:'NONE',reason:ss.enabled?'NO_CANDIDATE':'DISABLED',state:ss.enabled?'IDLE':'DISABLED',config:{...ss},prearm:{ready:false,candidate:'NONE',source:'NONE',reason:'INPUT_MISSING',rule:'NONE'},templates:{v12:{seen:true,count:42,ready:true,ageMs:12,data:'8C 03 01'},v13V14:{seen:false,count:0,ready:false,ageMs:null,data:''}},safety:{gearRaw:1,driverBrakeRaw:0,brakeApplyRaw:0,acceleratorRaw:0,speedCentiKph:0,speedValid:true,brakeEpoch:0,brakeEpochValid:false,brakeEdge:false,buckleRaw:2,leftFront:2,leftRear:2,rightFront:2,rightRear:2,trunk:2},engine:{sends:0,confirmations:0,failures:0,fromGear:0,target:'NONE',lastCanId:0,lastDlc:0,lastData:''}});
+ const sruStats=()=>({ok:true,sru:{enabled:sruOn,supported:true,stockFresh:false,locFresh:true,active:false,rx309:120,rx3db:0,echoOk:0,echoFail:0,hbOk:0,hbFail:0,busy:0,gated:0,carLat:31000000,carLon:121000000,phoneLat:0,phoneLon:0,stockM:-1,lastErr:0}});
+ window.fetch=async(input,init={})=>{
+  const u=new URL(typeof input==='string'?input:input.url,location.href),path=u.pathname.replace(/^\/[A-Za-z]:/,'');
+  if(path==='/api/lab/service-mode/stats'){const r=await original(input,init);const s=await r.json();return send({...s,eap:{cacheValid:true,cacheLen:6,persisted:true,replayOk:12,replayFail:0,replayBusy:0,replaySkip:0,burst:12,wakeRearms:1,echoOk:true,lastErr:0,lastErrName:'OK',windowExpired:false,bus:'CAN B'}});}
+  if(path==='/api/smartshift/stats')return send(ssStats());
+  if(path==='/api/smartshift/update'){if(init.method!=='POST')return send({error:'method-not-allowed'},405);for(const[k,v]of u.searchParams){if(k==='enabled')ss.enabled=v==='1';else if(k==='protocol')ss.protocol=v;else if(k in ss)ss[k]=['requireSeatbelt','requireSteering','steeringFallback','parkSteeringFallback'].includes(k)?v==='1':Number(v);}return send(ssStats());}
+  if(path==='/api/summon-range/stats')return send(sruStats());
+  if(path==='/api/summon-range/update'){if(init.method!=='POST')return send({error:'method-not-allowed'},405);sruOn=u.searchParams.get('enabled')==='1';return send(sruStats());}
+  return original(input,init);
+ };
+})();

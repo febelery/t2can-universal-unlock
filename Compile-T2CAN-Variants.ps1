@@ -25,8 +25,7 @@ if ([string]::IsNullOrWhiteSpace($ProjectPath)) {
 $sketch = (Resolve-Path -LiteralPath $ProjectPath).ProviderPath
 $sketchFiles = @(Get-ChildItem -LiteralPath $sketch -Filter '*.ino' -File)
 if ($sketchFiles.Count -ne 1) { throw 'Expected exactly one root .ino file.' }
-$dashboardSources = @('dashboard_source.html', 'zh-CN/dashboard_source.zh-CN.html',
-    'zh-TW/dashboard_source.zh-TW.html', 'tools/build_dashboard.py')
+$dashboardSources = @('dashboard_source.html', 'zh-CN/dashboard_source.zh-CN.html', 'tools/build_dashboard.py')
 foreach ($required in $dashboardSources) {
     if (!(Test-Path -LiteralPath (Join-Path $sketch $required) -PathType Leaf)) {
         throw "Missing project file: $required"
@@ -53,7 +52,7 @@ $fqbn = "esp32:esp32:esp32s3:$options"
 $runRoot = Join-Path $output ((Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0,8))
 
 # Python receives paths as arguments, never as executable source substitutions.
-# Stage one sketch and regenerate all three embedded dashboards there.
+# Stage one sketch and regenerate both embedded dashboards there.
 $prepareCode = @'
 from pathlib import Path
 import shutil, subprocess, sys
@@ -80,11 +79,11 @@ $log = Join-Path $runRoot 'compile.log'
 $compileSketch = Join-Path (Join-Path $runRoot 'work') $firmwareName
 $cliArgs = @('compile', '--fqbn', $fqbn, '--build-path', $buildPath, '--output-dir', $artifacts, $compileSketch)
 
-Write-Host 'Dashboard languages: English, zh-CN, zh-TW'
+Write-Host 'Dashboard languages: English, zh-CN'
 Write-Host "Final OTA: $(Join-Path $finalBuild "$firmwareName.OTA.bin")"
 Write-Host "Final fullflash: $(Join-Path $finalBuild "$firmwareName.FULLFLASH.merged.bin")"
 if ($DryRun) {
-    Write-Host 'Plan: prepare an isolated sketch with all three dashboards, then compile once.'
+    Write-Host 'Plan: prepare an isolated sketch with both dashboards, then compile once.'
     Write-Host ('Command: "{0}" {1}' -f $cli, (($cliArgs | ForEach-Object { '"' + $_ + '"' }) -join ' '))
     exit 0
 }

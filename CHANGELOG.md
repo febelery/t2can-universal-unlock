@@ -1,3 +1,10 @@
+# T2CAN Universal v3.31
+- TLSSC no-reboot wake coverage: replay window re-arms on bus idle recovery, recovery wake count, epoch change and 0x331 gap; yield requires a confirmed stock echo; 50ms fast phase for the first 5s of each window. Diagnostics add wakeRearms/echoOk. (NO_REBOOT.md)
+- Unlimited Range Summon (experimental, default OFF): car GPS (0x309) overlaid onto phone location (0x3DB) + 10Hz heartbeat removes the ~30m auto-stop; factory deadman untouched; strict Park/Summon TX exemption; /api/summon-range/stats|update. (SUMMON_RANGE.md)
+- SmartShift (experimental, default OFF): upstream kl79613 automatic_shift core ported unmodified; brake + steering shifts gear via 0x229 (legacy) / 0x678 (Juniper); one request per brake press; t2can adaptation: CAN A MCP2515 TX, speedBus clamped to CHASSIS, no PARTY pair source; /api/smartshift/stats|update. (SMARTSHIFT.md)
+- Dashboard: SmartShift settings panel, Unlimited Range Summon toggle in the Summon card, no-reboot replay status in Service Mode; EN + zh-CN.
+- Removed zh-TW dashboard and build variant; stored zh-TW preference migrates to zh-CN.
+- Sketch renamed to T2CAN-Universal-v3.31-LP_YL.ino; FW_VERSION v3.31.
 # T2CAN Universal v3.30.5
 - Fix lighting reboot error
 # T2CAN Universal v3.30.4

@@ -703,6 +703,7 @@ body.t2-2027 .panel{scroll-padding-bottom:calc(100px + env(safe-area-inset-botto
 <section class="card" id="experimentalSettingsCard">
 <div class="listrow clickable modelSMenuHidden" data-panel="panelVisionControl"><div><div class="listkey">视觉限速控制</div><div class="listdesc">请求关闭视觉限速控制。</div></div><div class="rowRight"><span class="value" id="visionControlRowState">关闭</span><span class="chev">›</span></div></div>
 <div class="listrow clickable" data-panel="panelR79"><div><div class="listkey">R79 模式</div><div class="listdesc">选择 R79 覆盖模式及应用时机。</div></div><span class="chev">›</span></div>
+<div class="listrow clickable" data-panel="panelSmartShift"><div><div class="listkey">自动换挡（实验）</div><div class="listdesc">踩刹车打方向自动换挡</div></div><div class="rowRight"><span class="value" id="smartShiftRowState">OFF</span><span class="chev">›</span></div></div>
 
 <div class="listrow clickable" data-panel="panelCountry" id="countryOverrideSettingsRow"><div><div class="listkey">国家 / 地图</div><div class="listdesc">更改国家和地图信号。</div></div><div class="rowRight"><span class="value" id="countryOverrideRowState">原厂 / 原厂</span><span class="chev">›</span></div></div>
 <div class="listrow clickable modelSMenuHidden" data-panel="panelUlc"><div><div class="listkey">变道</div><div class="listdesc" id="setAlcDesc">非高速公路变道</div></div><span class="chev">›</span></div>
@@ -800,7 +801,7 @@ body.t2-2027 .panel{scroll-padding-bottom:calc(100px + env(safe-area-inset-botto
 
 </div>
 <section class="panel" id="panelServiceModeSettings"><div class="panelin"><div class="paneltop"><button aria-label="返回" class="backbtn"><svg aria-hidden="true" class="backIcon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button><div class="paneltitle">设置</div></div><div class="panelHero">服务模式</div><div class="panelSub" id="serviceModeBus">车身</div><section class="card" id="serviceModeSection"><div class="labControlRow"><div><div class="labControlTitle">开启服务模式</div><div class="labControlSub">0x339 · DLC 8</div></div><button type="button" class="btn" id="serviceModeEnter" disabled>开启</button></div><div class="softNote" id="serviceModeStatus" role="status" aria-live="polite">等待 BODY 总线可用。</div></section><div class="sectionhead dangerZoneHead" id="bannedDangerHead"><div class="sectiontitle"><span class="statusTag">危险</span></div><div class="sectionnote"></div></div><section class="card bannedDangerZone" id="bannedDangerZone">
-<div class="listrow vehicleStatusRestore" id="tlsscRestoreRow"><div><div class="listkey dangerKey">恢复 TLSSC</div><div class="listdesc dangerDesc" id="tlsscRestoreDesc">TLSSC 恢复覆盖可能导致封禁</div></div><label class="toggle"><input id="tlsscRestoreToggle" type="checkbox"/><span class="track"></span></label></div>
+<div class="listrow vehicleStatusRestore" id="tlsscRestoreRow"><div><div class="listkey dangerKey">恢复 TLSSC</div><div class="listdesc dangerDesc" id="tlsscRestoreDesc">TLSSC 恢复覆盖可能导致封禁</div></div><label class="toggle"><input id="tlsscRestoreToggle" type="checkbox"/><span class="track"></span></label></div><div class="listrow vehicleStatusRestore" id="tlsscNoRebootRow"><div><div class="listkey dangerKey">免重启补发</div><div class="listdesc dangerDesc">随 TLSSC Restore 生效 · 上电/唤醒缓存补发 0x331</div></div><div class="rowRight"><span class="value" id="tlsscNoRebootState">—</span></div></div>
 <div class="body"><div class="r"><span>恢复发送成功 / 失败</span><span id="chinaRestoreTx">—</span></div></div>
 
 
@@ -1054,7 +1055,7 @@ body.t2-2027 .panel{scroll-padding-bottom:calc(100px + env(safe-area-inset-botto
 
 <section class="card tuUiHidden" id="r79Hw3Wrap"><div class="settingToggleRow"><div><div class="listkey">V12 / V13 HW3</div><div class="listdesc">旧款 Model 3 / Y · 关闭：bit47 强制为 1 · 开启：原厂值</div></div><label class="toggle"><input aria-label="V12 / V13 HW3" id="r79Hw3Toggle" type="checkbox" disabled/><span class="track"></span></label></div><div class="softNote tuUiHidden" id="r79Hw3SaveState" role="status">正在载入已保存设置…</div><div class="body"><div class="r"><span class="rk2">R79 bit47 · RX → TX</span><span id="r79Bit47Value">—</span></div></div></section>
 <section class="card" id="r79SummonCard"><div class="summonCardHeader"><div class="sectiontitle">召唤</div></div>
-<div class="labControlRow"><div><div class="labControlTitle">禁用 EU/召唤注入</div><div class="labControlSub">在 P 挡或召唤期间阻止所有总线上的注入。</div></div><label class="toggle"><input aria-label="禁用 EU/召唤注入" id="r79BlockPark" type="checkbox" disabled/><span class="track"></span></label></div><div class="softNote" id="r79ParkBlockStatus" role="status">加载中…</div></section>
+<div class="labControlRow"><div><div class="labControlTitle">禁用 EU/召唤注入</div><div class="labControlSub">在 P 挡或召唤期间阻止所有总线上的注入。</div></div><label class="toggle"><input aria-label="禁用 EU/召唤注入" id="r79BlockPark" type="checkbox" disabled/><span class="track"></span></label></div><div class="softNote" id="r79ParkBlockStatus" role="status">加载中…</div><div class="labControlRow"><div><div class="labControlTitle">无限距离召唤</div><div class="labControlSub">用车自身 GPS 覆盖手机位置（0x3DB），取消约 30 米停车；松手即停保留。</div></div><label class="toggle"><input aria-label="无限距离召唤" id="sruToggle" type="checkbox" disabled/><span class="track"></span></label></div><div class="softNote" id="sruStatus" role="status">…</div></section>
 <section class="card"><div class="labControlRow"><div><div class="labControlTitle">R79 模式</div></div><select aria-label="R79 模式" class="selectArrow labSelect" id="r79Mode"><option value="1">模式 1</option><option value="2">模式 2</option></select></div><div class="labControlRow"><div><div class="labControlTitle">R79 bit18</div><div class="labControlSub" id="r79Bit18Desc">默认原厂值</div></div><select aria-label="R79 bit18 策略" class="selectArrow labSelect" id="r79Bit18Mode"><option value="0">原厂值</option><option value="1">强制为 0</option></select></div><div id="r79Mode1Controls"><div class="labControlRow"><div><div class="labControlTitle">模式 1 MUX1 TX</div><div class="labControlSub">等待 2 毫秒</div></div><select aria-label="模式 1 MUX1 发送等待时间" class="selectArrow labSelect" id="r79Mode1TxWait"><option value="0">快速回显 · 0 毫秒</option><option selected value="1">等待 2 毫秒</option></select></div><div class="settingToggleRow"><div><div class="listkey">模式 1 MUX2 后重新注入</div><div class="listdesc">MUX2 后发送一次</div></div><label class="toggle"><input checked id="r79Mode1Reinject" type="checkbox"/><span class="track"></span></label></div><div class="fieldgrid"><div class="field full"><label>MUX2 后延迟（毫秒）</label><input id="r79Mode1DelayMs" inputmode="numeric" max="340" min="0" step="1" type="number" value="150"/></div></div><div class="controlgrid"><button class="btn primary" id="r79Mode1Apply" style="grid-column:1/-1">应用</button></div></div><div class="tuUiHidden" id="r79Mode2Controls"><div class="settingToggleRow"><div><div class="listkey">模式 2 MUX2 重新注入</div><div class="listdesc">可选单次发送 · 不重试或清空队列</div></div><label class="toggle"><input id="r79Mode2Reinject" type="checkbox"/><span class="track"></span></label></div><div class="fieldgrid"><div class="field full"><label>MUX2 延迟（毫秒）</label><input id="r79Mode2DelayMs" inputmode="numeric" max="2000" min="0" step="1" type="number" value="150"/></div></div><div class="controlgrid"><button class="btn primary" id="r79Mode2Apply" style="grid-column:1/-1">应用时机</button></div></div></section>
 <section class="card"><div class="monitorHeader"><div class="labControlTitle">R79 原厂值监控</div><div class="labControlSub" style="margin-top:4px">只读显示 CAN B 最近一次实际收到的 0x3FD MUX1 报文中的数值。</div></div>
 <div class="labValueGrid"><div class="labValue"><div class="labValueK">原厂 BIT19</div><div class="labValueV" id="countryR79StockBit19">—</div></div><div class="labValue"><div class="labValueK">原厂 BIT47</div><div class="labValueV" id="countryR79StockBit47">—</div></div></div>
@@ -1098,7 +1099,28 @@ body.t2-2027 .panel{scroll-padding-bottom:calc(100px + env(safe-area-inset-botto
 <section class="card"><div class="listrow"><div><div class="listkey">固件版本：</div><strong id="sysFw">—</strong></div></div>
 <div class="listrow"><div style="min-width:0"><div class="listkey">源代码：</div><a href="https://github.com/06066060606060/t2can-universal-unlock" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">https://github.com/06066060606060/t2can-universal-unlock</a></div></div>
 <div class="listrow"><div style="min-width:0"><div class="listkey">项目 Discord：</div><a href="https://discord.gg/u8AvvVbJSm" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">https://discord.gg/u8AvvVbJSm</a></div></div></section></div></section>
-<section class="panel" id="panelLanguage"><div class="panelin"><div class="paneltop"><button aria-label="返回" class="backbtn">‹</button><div class="paneltitle">设置</div></div><div class="panelHero">语言</div><div class="panelSub">选择仪表板语言。</div><section class="card"><div class="labControlRow"><div><div class="labControlTitle">语言</div></div><select aria-label="语言" class="selectArrow labSelect" id="dashboardLanguageSelect" disabled><option value="en">English</option><option value="zh-CN" selected>简体中文</option><option value="zh-TW">繁體中文</option></select></div><div class="softNote" id="dashboardLanguageStatus" role="status">正在载入…</div></section></div></section>
+<section class="panel" id="panelSmartShift"><div class="panelin"><div class="paneltop"><button aria-label="Back" class="backbtn">‹</button><div class="paneltitle">设置</div></div><div class="panelHero">自动换挡</div><div class="panelSub">踩住刹车，方向盘向左/右打过去自动换挡。一次刹车只发一帧。实验功能，需实车验证。</div>
+<section class="card">
+<div class="settingToggleRow"><div><div class="listkey">启用</div><div class="listdesc" id="ssState">…</div></div><label class="toggle"><input id="ssEnabled" type="checkbox"/><span class="track"></span></label></div>
+<div class="labControlRow"><div><div class="labControlTitle">协议</div><div class="labControlSub">AUTO 按原厂模板选 0x229（老款）或 0x678（焕新）</div></div><select aria-label="Protocol" class="selectArrow labSelect" id="ssProtocol"><option value="AUTO">AUTO</option><option value="V12">V12 · 0x229</option><option value="V13V14">V13V14 · 0x678</option></select></div>
+<div class="settingToggleRow"><div><div class="listkey">需要系安全带</div></div><label class="toggle"><input id="ssSeatbelt" type="checkbox"/><span class="track"></span></label></div>
+<div class="settingToggleRow"><div><div class="listkey">雷达候选需方向盘确认</div><div class="listdesc">D/R 雷达候选需要方向盘确认</div></div><label class="toggle"><input id="ssRequireSteer" type="checkbox"/><span class="track"></span></label></div>
+<div class="settingToggleRow"><div><div class="listkey">D/R 手动方向盘兜底</div><div class="listdesc">踩住刹车时按方向盘相对角度触发</div></div><label class="toggle"><input id="ssSteerFallback" type="checkbox"/><span class="track"></span></label></div>
+<div class="settingToggleRow"><div><div class="listkey">P 档手动方向盘</div><div class="listdesc">仅老款 Y：已校准的泊车角度门</div></div><label class="toggle"><input id="ssParkSteer" type="checkbox"/><span class="track"></span></label></div>
+<div class="fieldgrid"><div class="field"><label>动作上限 (KM/H)</label><input id="ssMaxKph" inputmode="numeric" max="8" min="0" step="1" type="number"/></div><div class="field"><label>硬拒速度 (KM/H)</label><input id="ssHardCut" inputmode="numeric" max="30" min="1" step="1" type="number"/></div><div class="field"><label>冷却 (MS)</label><input id="ssCooldown" inputmode="numeric" max="10000" min="0" step="1" type="number"/></div><div class="field"><label>P 确认角度 (DEG)</label><input id="ssPDeg" inputmode="numeric" max="720" min="1" step="1" type="number"/></div><div class="field"><label>D/R 确认角度 (DEG)</label><input id="ssDrDeg" inputmode="numeric" max="720" min="1" step="1" type="number"/></div><div class="field"><label>障碍角度 (DEG)</label><input id="ssObstacleDeg" inputmode="numeric" max="720" min="1" step="1" type="number"/></div><div class="field full"><label>障碍阈值 (CM)</label><input id="ssObstacleCm" inputmode="numeric" max="499" min="1" step="1" type="number"/></div></div>
+<div class="controlgrid"><button class="btn primary" id="ssApply" style="grid-column:1/-1">应用</button></div>
+<div class="softNote" id="ssApplyStatus" role="status"></div>
+</section>
+<section class="card"><div class="monitorHeader"><div class="labControlTitle">实时状态</div></div><div class="body" style="margin-top:10px">
+<div class="r"><span class="rk2">原因 / 状态</span><span id="ssReason">—</span></div>
+<div class="r"><span class="rk2">候选 / 来源</span><span id="ssCandidate">—</span></div>
+<div class="r"><span class="rk2">0x229 模板</span><span id="ssTemplate">—</span></div>
+<div class="r"><span class="rk2">档位 / 刹车 / apply</span><span id="ssSafety">—</span></div>
+<div class="r"><span class="rk2">车速 (km/h)</span><span id="ssSpeed">—</span></div>
+<div class="r"><span class="rk2">发送 / 确认 / 失败</span><span id="ssEngine">—</span></div>
+</div></section>
+</div></section>
+<section class="panel" id="panelLanguage"><div class="panelin"><div class="paneltop"><button aria-label="返回" class="backbtn">‹</button><div class="paneltitle">设置</div></div><div class="panelHero">语言</div><div class="panelSub">选择仪表板语言。</div><section class="card"><div class="labControlRow"><div><div class="labControlTitle">语言</div></div><select aria-label="语言" class="selectArrow labSelect" id="dashboardLanguageSelect" disabled><option value="en">English</option><option value="zh-CN" selected>简体中文</option></select></div><div class="softNote" id="dashboardLanguageStatus" role="status">正在载入…</div></section></div></section>
 <section class="panel" id="panelOta"><div class="panelin"><div class="paneltop"><button aria-label="返回" class="backbtn"><svg aria-hidden="true" class="backIcon" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button><div class="paneltitle">设置</div></div><div class="panelHero">固件更新</div><div class="panelSub">上传 Arduino 应用程序 .bin 文件。刷写成功后，T-2CAN 会自动重启。</div>
 <section class="card"><div class="ota"><div class="otaFileRow"><input accept=".bin,application/octet-stream" aria-label="固件 .bin 文件" class="otaFileInput" id="otaFile" tabindex="-1" type="file"/><button aria-controls="otaFile" class="otaFileButton" id="otaChooseFile" type="button">选择 .bin 文件</button><span aria-live="polite" class="otaFileName" id="otaFileName">未选择文件</span></div><button class="btn primary full" id="otaUpload">上传并刷写</button><div class="progress" id="otaProgress"><i id="otaBar"></i></div><div class="otaMsg" id="otaMsg">请选择要上传的固件文件。</div></div></section>
 </div></section>
@@ -1690,6 +1712,32 @@ async function fetchHomeSnapshot(forceSlow=false){
   }catch(e){}finally{pageSnapshotBusy=false}
 }
 
+let ssBusy=false,ssState=null;
+function renderSmartShift(s){ssState=s;const c=s.config||{};
+  $('ssEnabled').checked=!!s.executionEnabled;$('ssProtocol').value=s.protocol||'AUTO';
+  $('ssSeatbelt').checked=!!c.requireSeatbelt;$('ssRequireSteer').checked=!!c.requireSteering;
+  $('ssSteerFallback').checked=!!c.steeringFallback;$('ssParkSteer').checked=!!c.parkSteeringFallback;
+  if(!ssBusy){$('ssMaxKph').value=c.maxSpeedKph;$('ssHardCut').value=c.hardCutSpeedKph;$('ssCooldown').value=c.cooldownMs;$('ssPDeg').value=c.parkConfirmDeg;$('ssDrDeg').value=c.driveReverseConfirmDeg;$('ssObstacleDeg').value=c.obstacleConfirmDeg;$('ssObstacleCm').value=c.obstacleThresholdCm;}
+  $('ssState').textContent=(s.executionEnabled?'ON':'OFF')+' · '+(s.profileSupported?'profile OK':'profile unsupported');
+  $('ssReason').textContent=(s.reason||'—')+' / '+(s.state||'—');
+  const p=s.prearm||{};$('ssCandidate').textContent=(p.candidate||'NONE')+' / '+(p.source||'NONE');
+  const t=(s.templates||{}).v12||{};$('ssTemplate').textContent=t.seen?((t.ready?'READY':'seen')+' · '+t.count+' frames'):'WAITING';
+  const sf=s.safety||{};$('ssSafety').textContent=[sf.gearRaw,sf.driverBrakeRaw,sf.brakeApplyRaw].join(' / ');
+  $('ssSpeed').textContent=sf.speedValid?(sf.speedCentiKph/100).toFixed(1):'invalid';
+  const e=s.engine||{};$('ssEngine').textContent=(e.sends||0)+' / '+(e.confirmations||0)+' / '+(e.failures||0);
+  const row=$('smartShiftRowState');if(row)row.textContent=s.executionEnabled?'ON':'OFF';
+}
+async function fetchSmartShift(){if(ssBusy)return;try{const s=await jget('/api/smartshift/stats');if(!ssBusy)renderSmartShift(s);}catch(e){}}
+async function applySmartShift(){if(ssBusy)return;ssBusy=true;$('ssApplyStatus').textContent='Saving…';
+  const params=new URLSearchParams({enabled:$('ssEnabled').checked?'1':'0',protocol:$('ssProtocol').value,requireSeatbelt:$('ssSeatbelt').checked?'1':'0',requireSteering:$('ssRequireSteer').checked?'1':'0',steeringFallback:$('ssSteerFallback').checked?'1':'0',parkSteeringFallback:$('ssParkSteer').checked?'1':'0',maxKph:$('ssMaxKph').value,hardCutKph:$('ssHardCut').value,cooldownMs:$('ssCooldown').value,pDeg:$('ssPDeg').value,drDeg:$('ssDrDeg').value,obstacleDeg:$('ssObstacleDeg').value,obstacleCm:$('ssObstacleCm').value});
+  try{const s=await featurePostJson('/api/smartshift/update?'+params);renderSmartShift(s);$('ssApplyStatus').textContent='Saved.';}catch(e){$('ssApplyStatus').textContent='Save failed: '+String(e.message||e);}finally{ssBusy=false;}}
+$('ssApply').onclick=applySmartShift;
+let sruBusy=false;
+async function fetchSummonRange(){try{const s=await jget('/api/summon-range/stats');const u=s.sru||{};
+  $('sruToggle').disabled=sruBusy||!u.supported;$('sruToggle').checked=!!u.enabled;
+  $('sruStatus').textContent=(!u.supported?'unsupported':(u.active?'ACTIVE':u.enabled?'enabled · waiting stock 0x3DB':'off'))+' · dist '+(u.stockM>=0?u.stockM.toFixed(0)+' m':'—')+' · rx '+u.rx3db+'/'+u.rx309+' · echo/hb '+u.echoOk+'/'+u.hbOk;
+}catch(e){}}
+$('sruToggle').onchange=async e=>{const v=e.target.checked;sruBusy=true;try{await post('/api/summon-range/update?enabled='+(v?'1':'0'));}catch(err){}sruBusy=false;fetchSummonRange();};
 let serviceModeBusy=false,serviceModeState=null;
 function renderServiceMode(s){
   serviceModeState=s;
@@ -2083,11 +2131,11 @@ setInterval(()=>{
 },3000);
 
 let dashboardLanguageSaved=null,dashboardLanguageSaving=false;
-function renderDashboardLanguage(){const code=dashboardLanguageSaved?.language;$('dashboardLanguageSelect').disabled=dashboardLanguageSaving||!code;if(code){if(!dashboardLanguageSaving)$('dashboardLanguageSelect').value=code;$('dashboardLanguageSummary').textContent=code==='zh-TW'?'繁體中文':code==='zh-CN'?'简体中文':'English';}}
+function renderDashboardLanguage(){const code=dashboardLanguageSaved?.language;$('dashboardLanguageSelect').disabled=dashboardLanguageSaving||!code;if(code){if(!dashboardLanguageSaving)$('dashboardLanguageSelect').value=code;$('dashboardLanguageSummary').textContent=code==='zh-CN'?'简体中文':'English';}}
 async function fetchDashboardLanguage(){if(dashboardLanguageSaving)return;try{const s=await jget('/api/dashboard/language');if(dashboardLanguageSaving)return;dashboardLanguageSaved=s;renderDashboardLanguage();$('dashboardLanguageStatus').textContent="已保存";}catch(e){$('dashboardLanguageStatus').textContent="设置不可用";}}
 async function updateDashboardLanguage(){if(dashboardLanguageSaving||!dashboardLanguageSaved)return;const language=$('dashboardLanguageSelect').value;if(language===dashboardLanguageSaved.language)return;dashboardLanguageSaving=true;renderDashboardLanguage();$('dashboardLanguageStatus').textContent="正在切换语言…";try{dashboardLanguageSaved=await featurePostJson('/api/dashboard/language?'+new URLSearchParams({language}));if(window.__t2DemoLanguageNavigate)window.__t2DemoLanguageNavigate(language);else{location.hash='language';location.reload();}}catch(e){$('dashboardLanguageStatus').textContent="保存失败，请重试。";}finally{dashboardLanguageSaving=false;renderDashboardLanguage();}}
 $('dashboardLanguageSelect').onchange=updateDashboardLanguage;
-const pollLast={dcas:0,language:0,preheat:0,serviceMode:0,fsdSettings:0,driverMonitoringRecovery:0,isaSuppressionRecovery:0,nag:0,blink:0,sum:0,sys:0,s3:0,ulc:0,autoLc:0,country:0,r79:0,humanLab:0,pedalMap:0,homeSnap:0,settingsSnap:0,heartbeat:0};
+const pollLast={dcas:0,language:0,smartShift:0,summonRange:0,preheat:0,serviceMode:0,fsdSettings:0,driverMonitoringRecovery:0,isaSuppressionRecovery:0,nag:0,blink:0,sum:0,sys:0,s3:0,ulc:0,autoLc:0,country:0,r79:0,humanLab:0,pedalMap:0,homeSnap:0,settingsSnap:0,heartbeat:0};
 function activePanelId(){return document.querySelector('.panel.show')?.id||''}
 function pollDue(k,ms,fn,now,force=false){if(force||now-pollLast[k]>=ms){pollLast[k]=now;fn()}}
 function pollTick(force=false){
@@ -2097,12 +2145,13 @@ function pollTick(force=false){
     if(p==='panelNag')pollDue('nag',800,fetchNag,now,force);
     else if(p==='panelBlink')pollDue('blink',800,fetchBlink,now,force);
     else if(p==='panelLighting')pollDue('lighting',800,fetchLighting,now,force);
-    else if(p==='panelR79'){pollDue('r79',800,fetchR79,now,force);pollDue('r79ApControl',800,fetchR79ApControl,now,force);;pollDue('country',800,fetchCountryOverrideLab,now,force)}
+    else if(p==='panelR79'){pollDue('r79',800,fetchR79,now,force);pollDue('r79ApControl',800,fetchR79ApControl,now,force);;pollDue('country',800,fetchCountryOverrideLab,now,force);pollDue('summonRange',1500,fetchSummonRange,now,force)}
     else if(p==='panelTlssc')pollDue('sum',1200,fetchSum,now,force);
     else if(p==='panelDiag'){pollDue('sys',1600,fetchSys,now,force);pollDue('s3',1500,fetchS3,now,force)}
     else if(p==='panelWireless')pollDue('s3',1000,fetchS3,now,force);
     else if(p==='panelDevice'||p==='panelDeviceDiag'||p==='panelPair')pollDue('s3',800,fetchS3,now,force);
     else if(p==='panelOta'||p==='panelAbout')pollDue('sys',2500,fetchSys,now,force);
+    else if(p==='panelSmartShift')pollDue('smartShift',1000,fetchSmartShift,now,force);
     else if(p==='panelLanguage')pollDue('language',3000,fetchDashboardLanguage,now,force);
     else if(p==='panelServiceModeSettings')pollDue('serviceMode',1500,fetchServiceMode,now,force);
     else if(p==='panelBatteryPreheat')pollDue('preheat',1500,fetchPreheat,now,force);
@@ -2336,6 +2385,7 @@ setInterval(()=>{if(universalBootReady){pollTick(false);renderHeartbeatSnapshot(
     setupMessage();applyProfile(s);document.body.classList.remove('setup-active');
     await refreshFeatures();await fetchDriverMonitoringControl();await fetchIsaSuppressionControl();await fetchContinuousAp();await fetchVisionControlLab();
     universalBootReady=true;otaUiPhase='idle';if(s.nagSupported){try{await loadNag()}catch(e){}}
+    if(location.hash==='#smartshift'){showPage('settings');openPanel('panelSmartShift');}
     if(location.hash==='#language'){showPage('settings');openPanel('panelLanguage');}
     else forceHomeTop();
     forcePoll();

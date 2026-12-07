@@ -8,10 +8,10 @@
 
 --- 
 
-# T2CAN Universal Unlock v3.30.5
+# T2CAN Universal Unlock v3.31
 
 **Major Universal Release for Lilygo T2CAN**  
-**Release date:** 20 11 2026  
+**Release date:** 07 12 2026  
 **[Dashboard view](https://06066060606060.github.io/t2can-universal-unlock/)**  
 
 **[仪表板模拟](https://06066060606060.github.io/t2can-universal-unlock/index-zh-cn.html)** 
@@ -21,6 +21,11 @@ Join Discord server for more info:
 https://discord.gg/euPbYG8Npc
 
 ---
+# T2CAN Universal v3.31
+- TLSSC no-reboot: cached 0x331 replay now re-arms on sleep/wake (idle latch, recovery wake, epoch change, 0x331 gap), yields only to a confirmed stock echo, and runs a 20 Hz fast phase for the first 5 s of every window. Follows the TLSSC Restore switch; status in Service Mode settings. See [NO_REBOOT.md](NO_REBOOT.md).
+- Unlimited Range Summon (experimental): overlays the car's own GPS (0x309) onto the phone location (0x3DB) with a 10 Hz heartbeat, removing the ~30 m auto-stop. Factory release-to-stop stays active. Default OFF; toggle in Settings → R79/Summon. See [SUMMON_RANGE.md](SUMMON_RANGE.md).
+- SmartShift (experimental): hold the brake and turn the steering wheel to shift gear. Upstream kl79613 automatic_shift core ported unmodified; legacy 3/Y use 0x229, Juniper 0x678. One request per brake press, 1500 ms confirm, dual speed limits, door/buckle/throttle gates. Default OFF; Settings → SmartShift. See [SMARTSHIFT.md](SMARTSHIFT.md).
+- Removed Traditional Chinese (zh-TW) dashboard; a stored zh-TW preference migrates to zh-CN.
 # T2CAN Universal v3.30.5
 - Fix reboot issue with lighting
 # T2CAN Universal v3.30.4
@@ -170,6 +175,32 @@ The production R79 path applies a fixed policy to accepted stock frames:
 Each accepted stock mux1 frame is echoed with a bounded 2 ms queue wait. Each accepted mux2 frame schedules one +150 ms refresh. The LAB page now exposes a read-only R79 status card rather than transport/timing experiments.
 
 A separate always-on Summon Monitor provides state observation, gate telemetry, ACA/SPR monitoring, park-state monitoring, and queue/transport telemetry.
+
+**Unlimited Range Summon (experimental, v3.31)** — overlays the car's own GPS
+(`0x309`) onto the phone location frame (`0x3DB`) and keeps a 10 Hz heartbeat,
+so the ~30 m summon auto-stop no longer triggers. The factory deadman
+(release-to-stop) is untouched. Default OFF; requires a live stock summon
+session and fresh car coordinates. Bus routing must be verified by capture
+before enabling — see [SUMMON_RANGE.md](SUMMON_RANGE.md).
+
+### ⏻ TLSSC no-reboot replay (v3.31)
+
+With **Banned Car + TLSSC Restore** enabled, the last patched `0x331` payload is
+cached in NVS and replayed at boot and after sleep/wake so the MCU reads a
+SELF_DRIVING config without a manual reboot. Replay yields to stock traffic
+only when the stock-follow echo is confirmed. No separate switch — it follows
+TLSSC Restore; live counters appear in the Service Mode settings panel.
+See [NO_REBOOT.md](NO_REBOOT.md).
+
+### 🅿️ SmartShift (experimental, v3.31)
+
+Hold the brake and turn the steering wheel left/right to request a gear change
+(`0x229` legacy 3/Y, `0x678` Juniper; AUTO selects from stock templates).
+Candidate priority: USS radar → manual steering fallback → calibrated P-gate
+(legacy Model Y only). Hard interlocks: one CAN request per physical brake
+press, 1500 ms confirmation, ≤8 km/h action limit, hard speed cut, closed
+doors/buckle/throttle checks, checksum-valid templates only. Default OFF.
+Settings → SmartShift. See [SMARTSHIFT.md](SMARTSHIFT.md).
 
 ### 💪 NAG Killer and AP Right Scroll
 

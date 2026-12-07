@@ -602,7 +602,8 @@ body.t2-2027 .panelin,body.t2-2027 .wizardIn{padding-bottom:calc(120px + env(saf
 body.t2-2027 .panel{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 @media(max-width:360px){body.t2-2027 #panelOta .otaFileRow{align-items:stretch;flex-direction:column}body.t2-2027 #panelOta .otaFileName{flex:none}}
 </style>
-<style id="demo-controls-style">#t2PreviewControls{position:fixed;z-index:70;top:70px;left:calc(50% + 274px);width:230px;padding:18px;border:1px solid #d8d8d6;border-radius:22px;background:#f8f8f6;color:#222226;box-shadow:0 14px 32px rgba(0,0,0,.09);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+<style id="v38-preview-controls-style">
+#t2PreviewControls{position:fixed;z-index:70;top:70px;left:calc(50% + 274px);width:230px;padding:18px;border:1px solid #d8d8d6;border-radius:22px;background:#f8f8f6;color:#222226;box-shadow:0 14px 32px rgba(0,0,0,.09);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
 #t2PreviewControls *{box-sizing:border-box}
 #t2PreviewControls .previewControlsEyebrow{font-size:10px;font-weight:700;letter-spacing:.13em;color:#66666b}
 #t2PreviewControls .previewControlsTitle{margin:5px 0 18px;font-size:19px;font-weight:650;letter-spacing:-.025em}
@@ -622,25 +623,15 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewControlsEyebrow,.previewC
 html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelChoices,.previewTopologyChoices,.previewTurnChoices) button{border-color:#505058;color:#e8e8ee}
 html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelChoices,.previewTopologyChoices,.previewTurnChoices) button[aria-pressed="true"]{border-color:#e8e8ee;background:#e8e8ee;color:#1c1c21}
 @media(max-width:1010px){#t2PreviewControls{position:relative;top:auto;left:auto;width:min(520px,calc(100% - 24px));margin:62px auto 12px;padding:14px 16px}#t2PreviewControls .previewControlsTitle{margin-bottom:10px}#t2PreviewControls .previewControlsLabel{margin-top:10px}}
-
-#t2PreviewControls summary{cursor:pointer;font-size:12px;font-weight:650}#t2PreviewControls[open] summary{margin-bottom:16px}
 </style>
-<script id="demo-api">(()=>{
-  const demoLanguage=document.documentElement.lang;
-  const demoPaths={en:'dashboard_demo.html','zh-CN':'zh-CN/dashboard_demo.zh-CN.html','zh-TW':'zh-TW/dashboard_demo.zh-TW.html'};
-  window.__t2DemoLanguageNavigate=language=>{
-    const root=new URL(demoLanguage==='en'?'./':'../',location.href);
-    const url=new URL(demoPaths[language],root);
-    url.search=location.search;
-    url.hash='language';
-    location.assign(url.href);
-  };
+<script id="v38-production-preview-api">
+(()=>{
   const send=value=>Promise.resolve(new Response(JSON.stringify(value),{status:200,headers:{'Content-Type':'application/json'}}));
   const query=new URLSearchParams(location.search),requestedModel=Number(query.get('previewModel'));
-  const model=[1,2,3,4,5,6].includes(requestedModel)?requestedModel:3;
-  const topology=[1,6].includes(model)?1:Number(query.get('previewTopology'))===3?3:2;
+  const model=[1,2,3,4,5].includes(requestedModel)?requestedModel:3;
+  const topology=model===1?1:Number(query.get('previewTopology'))===3?3:2;
   const turn=topology===3?0:model===4&&Number(query.get('previewTurn'))!==1?2:1;
-  let ap=['OFF','AUTOSTEER','NOA'].includes(query.get('previewAp'))?query.get('previewAp'):'OFF';
+  let ap=['OFF','AUTOSTEER','NOA'].includes(query.get('previewAp'))?query.get('previewAp'):'NOA';
   let dasState={OFF:0,AUTOSTEER:3,NOA:5}[ap],apActive=ap!=='OFF',noaActive=ap==='NOA';
   const topologyName={1:'Party + VH',2:'Body + Chassis',3:'Party + Chassis'}[topology];
   const canA=topology===2?'BODY':'PARTY',canB=topology===1?'VH':'CHASSIS';
@@ -648,13 +639,13 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
   window.__t2PreviewState={model,topology,turn,ap};
   const driverMonitoring={enabled:true,supported:true,active:apActive};
   const visionControl={requestDisabled:false,bus:0,supported:true,bodySupported:model!==1&&topology===2,busSupported:true,busSelectorVisible:model!==1,labEnabled:true,apActive,apFresh:true,stockValid:true,stockBit:1,rxAgeMs:24,rxCount:1240,gateOpen:false,txOk:0,txFail:0,state:'OFF'};
-  const country={countrySupported:true,countryMode:0,mapMode:0,countryGateOpen:false};
+  const country={countrySupported:true,countryMode:0,countryGateOpen:false};
   const nag={enabled:false,ignoreApState:false,method:nagTorqueSupported?0:1,tsl9Sequence:0,pauseAtZeroSpeed:false,mode:7,humanVariant:1,hoRatePct:50,burstMs:300,pauseMs:2000,targetId:0x488,apStateId:0x399,steeringId:0x370,torque:[]};
   const nagStats={torque:0.03,ho:0,injNm:apActive?-0.22:0,injHo:apActive?1:0,rx:90222,txOk:89687,txFail:0,lastTxAgeMs:apActive?15:13900,maxTxGapMs:40,apActive,canAState:1,dasStateValid:true,dasState,dasAgeMs:15,sessionTxOk:18697,lastSkip:'NONE',lastSkipAgeMs:999999,vehicleSpeedValid:true,vehicleSpeedKph:71.2,vehicleSpeedFresh:true,stoppedGate:false,stopCarrierActive:false,humanPhase:apActive?'PEAK':'WAIT',humanMotion:'DRIVING',humanEventType:'HUMAN',humanEventCount:31,humanDirection:-1,humanOutputNm:apActive?-0.22:0,humanCarrier:false,humanSessionAgeMs:18500};
   const scroll={supported:true,routeName:topology===2?'BODY':canB,enabled:false,nagTsl9Selected:nag.enabled&&nag.method===1,sequenceName:nag.enabled&&nag.method===1?'V8.2 +1 / 0 / -1 / 0':'UP / DOWN',intervalSeconds:30,visualRepeatSeconds:2,visualWarningActive:false,visualWarningEpoch:0,warningRemainingMs:0,mux1Rx:1240,physicalDeferrals:0,txUpOk:0,txDownOk:0,txFail:0,lastTxAgeMs:999999,lastTxValue:0};
   const profile={setupMode:false,migrationNotice:false,profile:model,topology,turn,topologyName,canA,canB,nagSupported,nagTorqueSupported,nagTsl9Supported,advancedEapSupported,euUnlockSupported:true,pedalMapSupported,apDriveProfileSupported:pedalMapSupported};
-  const features={lab:true,s3xy:true,doorCancel:false,bannedSupported:![1,6].includes(model),banned:false,tlsscRestoreSupported:true,tlsscRestore:false,pedalMapSupported,apDriveProfileSupported:pedalMapSupported,apDriveProfile:false,apDriveProfileRegenRaw:10};
-  const s3xy={bluetoothEnabled:true,bleInitialized:true,autoEnabled:true,pairedCount:2,connectedCount:2,maxDevices:3,devices:[{id:1,name:'驾驶员按钮',address:'AA:BB:CC:DD:EE:FF',state:'READY',connected:true,secure:true,subscribed:true,autoConnect:true,rssi:-48,notifyCount:27,singleAction:'left_blinker',doubleAction:'right_blinker',longAction:'noa_cancel'}],ulcTxOk:0,ulcTxFail:0,ulcAccepted:0,ulcBlocked:0,ulcLastDir:0};
+  const features={lab:true,s3xy:true,doorCancel:false,bannedSupported:model!==1,banned:false,tlsscRestoreSupported:true,tlsscRestore:false,pedalMapSupported,apDriveProfileSupported:pedalMapSupported,apDriveProfile:false,apDriveProfileRegenRaw:10};
+  const s3xy={bluetoothEnabled:true,bleInitialized:true,autoEnabled:true,pairedCount:2,connectedCount:2,maxDevices:3,devices:[{id:1,name:'Driver Button',address:'AA:BB:CC:DD:EE:FF',state:'READY',connected:true,secure:true,subscribed:true,autoConnect:true,rssi:-48,notifyCount:27,singleAction:'left_blinker',doubleAction:'right_blinker',longAction:'noa_cancel'}],ulcTxOk:0,ulcTxFail:0,ulcAccepted:0,ulcBlocked:0,ulcLastDir:0};
   const r79={fixedPolicy:true,txState:apActive?'ACTIVE':'SUSPENDED',txReason:apActive?'AP engaged':'AP OFF',gearName:'D',dasStateValid:true,dasState,txOk:42118,txFail:0,lastTxValid:true,lastTxAgeMs:apActive?12:13900,transport:'CAN B · '+canB,periodic:'20 Hz',smartMode:1,bit18Mode:1,bit18ModeName:'FORCE 0',runtimeState:apActive?'ACTIVE':'SUSPENDED',stockTemplateValid:true,stockMux1Rx:90222,fastAttempts:42118,fastTxOk:42118,fastTxFail:0,periodicTxOk:48069,periodicTxFail:0,quietArm:12,quietFire:12,quietGuardSkip:0};
   const homeFast={nag:{torque:.03,apActive,canAState:1},blink:{dasState,dasStateValid:true,displayState:dasState,displayStateValid:true,canReinitializing:false,enabled:true,noaSessionStateName:noaActive?'READY':'INACTIVE'},summon:{canState:1,canStateName:'RUNNING'},cantraffic:{mcpTrafficSeen:true,mcpTrafficOnline:true,mcpTrafficAgeMs:18,twaiTrafficSeen:true,twaiTrafficOnline:true,twaiTrafficAgeMs:22},r79};
   const homeSlow={blink:{enabled:true,delayMs:300},summon:{tlssc:false},s3xy,r79,lab3f8:{alcMode:0}};
@@ -669,118 +660,30 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
     homeFast.nag.apActive=apActive;
     Object.assign(homeFast.blink,{dasState,displayState:dasState,noaSessionStateName:noaActive?'READY':'INACTIVE'});
   };
-
-  const preheatSupported=model!==6&&(model===1?topology===1:topology===2);
-  const preheat={"ok":true,"supported":false,"enabled":false,"targetC":40,"targetReached":false,"active":false,"blocked":false,"blockedReason":"DISABLED","evalAgeMs":25,"batteryWarm":false,"txOk":0,"txFail":0,"lastReason":0,"sourceSeen":true,"skipNoSource":0,"tripId":"0x082","srcRaw":"01 50 C1 13 FF 03 FF 0B","srcAgeMs":25,"srcEnergiesValid":true,"srcRouteBits":1,"energyCacheValid":true,"lastTxRaw":"","packSeen":true,"packTempMinC":21.5,"packTempMaxC":22.5,"packTempAvgC":22,"bmsSeen":true,"bmsPreconditionAllowed":true,"bmsHeatingWorthwhile":true,"bmsKeepWarmRequest":false,"coolantSeen":true,"coolantFlowLpm":12.4,"heatingSeen":true,"statorFrontSeen":true,"statorFrontAgeMs":25,"statorHeatFrontKw":0,"statorRearSeen":true,"statorRearAgeMs":25,"statorHeatRearKw":0,"statorHeatKw":0,"heatingActive":false,"autoOffReason":"NONE","ptAvgSeen":true,"ptAvgAgeMs":25,"ptPackAvgC":22,"ptMaxPackSeen":true,"ptMaxPackAgeMs":25,"ptMaxPackC":22.5,"ptFlowReqSeen":true,"ptFlowReqAgeMs":25,"ptFlowReqLpm":12.4,"ptCellTargetSeen":true,"ptCellTargetAgeMs":25,"ptCellTargetC":40,"ptHpPowerSeen":true,"ptHpPowerAgeMs":25,"ptHpPowerW":0,"ptPumpSeen":true,"ptPumpAgeMs":25,"ptPumpRpm":0,"ptAmbientSeen":true,"ptAmbientAgeMs":25,"ptAmbientC":12.5,"ptHeatLimitSeen":true,"ptHeatLimitAgeMs":25,"ptHeatLimitKw":8,"echoCount":0,"latUs":0,"lastTxAgeMs":25,"maxTxGapMs":0,"autoOffCount":0,"lastSkipReason":"DISABLED","skipDisabled":0,"skipUnsupported":0,"skipBootDelay":0,"skipWarmup":0,"skipBusSilent":0,"skipNoTripId":0,"carConflict":0,"replyTx":0,"replyFail":0,"replyLatLastMs":0,"replyLatMaxMs":0,"heatDrops":0,"heatDropsNearCar":0,"thVitalsAgeMs":25,"thPumpBatRpm":1800,"thPumpPtRpm":1900,"thFanRpm":500,"thModeAgeMs":25,"thValveMode":1,"thHpReq":0,"thSysAgeMs":25,"thHeatPump":true,"thInletsAgeMs":25,"thBatInletC":24,"thPtInletC":31,"thFlowsAgeMs":25,"thFlowBatLpm":12.4,"thFlowPtLpm":13.2,"thPcsAgeMs":25,"thDcdcC":30,"thChargerC":28,"thInvFrontAgeMs":25,"thInvFrontC":35,"thInvRearAgeMs":25,"thInvRearC":37,"thApAgeMs":25,"thApC":43,"thInfoAgeMs":25,"thInfoC":38,"replyBreaker":false};
-  preheat.supported=preheatSupported;
-  features.preheatSupported=preheatSupported;features.preheat=false;profile.preheatSupported=preheatSupported;
-  const preheatRefresh=()=>{preheat.active=preheat.enabled&&preheatSupported;preheat.heatingActive=preheat.active;preheat.blockedReason=preheat.enabled?'NONE':'DISABLED';preheat.statorHeatFrontKw=preheat.active?3.6:0;preheat.statorHeatRearKw=preheat.active?3.6:0;preheat.statorHeatKw=preheat.active?7.2:0;preheat.ptHpPowerW=preheat.active?7200:0;preheat.lastTxRaw=preheat.active?'AB 50 C8 13 FF 03 8E 14':'';};
-  const isa={enabled:false,supported:true,active:false};
-  const continuous={enabled:false,method:model===3||model===5?1:2,supported:![1,6].includes(model),effectiveEnabled:false,state:'DISABLED',supportReason:'Simulated vehicle capabilities',blockedReason:'NONE',attempts:0,txOk:0,txFail:0};
-  const fsdKey='t2DeveloperTest-'+model+'-'+topology;
-  const fsdSettings={ok:true,supported:![1,6].includes(model)&&[2,3].includes(topology),enabled:false,values:0,driverDoorButton:false,apBlocked:false,driverDoorAvailable:false,mux0Fresh:true,mux2Fresh:false,txOk:0,txFail:0,driverProfileFresh:topology!==3,driverProfileIndex:3};
-  for(let i=0;i<8;i++)fsdSettings['stock'+i]=0;
-  try{const saved=JSON.parse(localStorage.getItem(fsdKey)||'{}');fsdSettings.enabled=saved.enabled===true;fsdSettings.values=Number(saved.values)&2;fsdSettings.driverDoorButton=saved.driverDoorButton===true}catch(e){}
-  const saveFsd=()=>{try{localStorage.setItem(fsdKey,JSON.stringify({enabled:fsdSettings.enabled,values:fsdSettings.values,driverDoorButton:fsdSettings.driverDoorButton}))}catch(e){}};
-  let fsdSpeed=40;
-  window.__t2DemoSetFsdSpeed=speed=>{fsdSpeed=Number(speed);};
-  window.__t2DemoDriverDoorPress=()=>{if(!fsdSettings.supported||!fsdSettings.driverDoorButton||apActive||!(fsdSpeed>5))return false;fsdSettings.enabled=!fsdSettings.enabled;saveFsd();if(typeof fetchFsdSettings==='function')fetchFsdSettings();return true;};
-  window.__t2DemoDriverProfileReadback=value=>{fsdSettings.driverProfileIndex=Number(value)&15;if(typeof fetchFsdSettings==='function')fetchFsdSettings();};
-  const ulc={ok:true,stalkConfirmSupported:true,stalkConfirmEnabled:false,stalkConfirmTimingMode:0,stalkConfirmGateOpen:false,alcMode:0,lab3f8AlcMode:0,autoLaneChangeEnabled:false,uiAutoLaneChangeEnabled:false,uiAutoLaneChangeBus:0,ulcNoConfirmEnabled:false,ulcNoConfirmTiming:0,ulcOffHighwayMode:255,ulcBlindMode:255,gateOpen:false,txOk:0,txFail:0};
-  const summon={ok:true,tlssc:false,tlsscHighwayGateEnabled:false,tlsscBlockInNoa:false,tlsscInjectedActive:false,sessionActive:false,canState:1,canStateName:'RUNNING',gearState:1,gearRaw:1,gearName:'P',txOk:0,txFail:0,rx280:200,rx921:1000,rx1016:300,apActive};
-  const blink={...homeFast.blink,enabled:true,delayMs:300,seen249:true,cksumSelfTest:true,realRaw:'40 A6 00 30 40 00 71 9E',visualDebugRx:1240,alcValid:true,alcState:8,activeTurn:0,behaviorType:0,autoRetryCount:0,visualFresh:true,visualAgeMs:20,autoRemainMs:0,autoRetryInMs:0,noaStabilizationSeconds:10,cancelPauseSeconds:20};
-  const parkBlockKey='t2canDemoParkBlock',parkBlock={ok:true,enabled:localStorage.getItem('t2canDemoParkBlock')==='1',blocked:false,purgePending:false};
-  window.__t2DemoSetSummonState=(parked,summoning)=>{summon.gearName=parked?'P':'D';summon.sessionActive=!!summoning;parkBlock.blocked=parkBlock.enabled&&(!!parked||!!summoning);if(typeof fetchParkTxBlock==='function')fetchParkTxBlock();};
-  const r79ap={ok:true,enabled:false,mode:0,delaySeconds:2,allowManualDriving:false};
-  const genericConfig={ok:true,enabled:false,supported:true};
-  const nativeSetAp=window.__t2PreviewSetAp;
-  window.__t2PreviewSetAp=next=>{nativeSetAp(next);Object.assign(blink,homeFast.blink);summon.apActive=apActive;};
-  window.__t2DemoRequests=[];
-
-  window.XMLHttpRequest=class {constructor(){this.upload={};}open(){}setRequestHeader(){}send(){throw new Error('Firmware upload is unavailable in the offline demo');}abort(){}};
   window.fetch=async(input,init={})=>{
     const raw=typeof input==='string'?input:input.url;
-    const u=new URL(raw,location.href);const routePath=u.pathname.replace(/^\/[A-Za-z]:/,'');
-    window.__t2DemoRequests.push({path:routePath,query:u.search,method:init.method||'GET'});
-    if(window.__t2DemoRequests.length>250)window.__t2DemoRequests.shift();
-    const path=routePath,params=u.searchParams;
-    if(path==='/api/dashboard/language'){
-      const language=init.method==='POST'?params.get('language'):demoLanguage;
-      if(!Object.hasOwn(demoPaths,language))return new Response(JSON.stringify({error:'invalid-language'}),{status:400});
-      return send({ok:true,language});
-    }
-    const update=state=>{for(const [key,value] of params){state[key]=value==='true'?true:value==='false'?false:/^-?\d+(\.\d+)?$/.test(value)?Number(value):value;}return state;};
-
-    if(path==='/api/features/preheat'){
-      const enabled=params.get('enabled')==='1';if(enabled&&!preheatSupported)return new Response(JSON.stringify({ok:false,error:'Unsupported profile'}),{status:409});
-      features.preheat=enabled;return send({...features,ok:true});
-    }
-    if(path==='/api/preheat/stats'||path==='/api/preheat/set'){
-      if(path.endsWith('/set')){
-        if(!preheatSupported)return new Response(JSON.stringify({ok:false,error:'Unsupported profile'}),{status:409});
-        if(params.has('targetC')){const value=Number(params.get('targetC'));if(!Number.isFinite(value)||value<20||value>50)return new Response(JSON.stringify({error:'Invalid target'}),{status:400});preheat.targetC=value;}
-        if(params.has('enabled'))preheat.enabled=params.get('enabled')==='1';
-      }
-      preheatRefresh();return send(preheat);
-    }
-    if(path==='/api/features/lab')return new Response(JSON.stringify({ok:false,error:'Not found'}),{status:404});
-    if(path==='/api/profile/select'){
-      const url=new URL(location.href);url.searchParams.set('previewModel',params.get('profile'));url.searchParams.set('previewTopology',params.get('topology'));url.searchParams.set('previewTurn',params.get('turn'));setTimeout(()=>location.assign(url.href),200);return send({ok:true,rebooting:true});
-    }
-    if(path.startsWith('/api/features/')&&path!=='/api/features/status'){
-      const key={'s3xy':'s3xy','banned':'banned','door-cancel':'doorCancel','ap-drive-profile':'apDriveProfile','tlssc-restore':'tlsscRestore'}[path.split('/').pop()];
-      if(key&&params.has('enabled'))features[key]=params.get('enabled')==='1';
-      if(params.has('regen'))features.apDriveProfileRegenRaw=Number(params.get('regen'));
-
-      return send({...features,ok:true});
-    }
-    if(path==='/api/isa-suppression/config'){if(params.has('enabled'))isa.enabled=params.get('enabled')==='1';return send(isa);}
-    if(path==='/api/continuous-ap/config'){update(continuous);if(params.has('enabled'))continuous.enabled=params.get('enabled')==='1';continuous.effectiveEnabled=continuous.enabled&&continuous.supported;continuous.state=continuous.effectiveEnabled?'WAITING':'DISABLED';return send(continuous);}
-    if(path.startsWith('/api/lab/service-mode/')){const supported=topology!==3,bus=topology===1?'CAN B':'CAN A';return send({ok:true,supported,available:supported&&features.lab,bus,restoreTxOk:0,restoreTxFail:0,tlsscRestore:!!features.tlsscRestore,restoreSupported:!!features.tlsscRestoreSupported,restoreBus:[1,6].includes(model)?'CAN A':'CAN B'});}
-    if(path==='/api/fsd/stats'||path==='/api/fsd/update'){
-      if(path.endsWith('/update')){
-        if(!fsdSettings.supported)return new Response(JSON.stringify({error:'unsupported-profile'}),{status:409,headers:{'Content-Type':'application/json'}});
-        if(!['0','1'].includes(params.get('enabled'))||!['0','2'].includes(params.get('values'))||!['0','1'].includes(params.get('driverDoorButton')))return new Response(JSON.stringify({error:'invalid-settings'}),{status:400,headers:{'Content-Type':'application/json'}});
-        fsdSettings.enabled=params.get('enabled')==='1';fsdSettings.values=Number(params.get('values'));fsdSettings.driverDoorButton=params.get('driverDoorButton')==='1';saveFsd();
-      }
-      fsdSettings.driverDoorAvailable=fsdSettings.supported&&fsdSettings.driverDoorButton&&!apActive&&fsdSpeed>5;return send(fsdSettings);
-    }
-    if(path.startsWith('/api/r79/park-block/')){if(path.endsWith('/update')){parkBlock.enabled=params.get('enabled')==='1';localStorage.setItem(parkBlockKey,parkBlock.enabled?'1':'0');}parkBlock.blocked=parkBlock.enabled&&(summon.gearName==='P'||summon.sessionActive);return send(parkBlock);}
-    if(path.startsWith('/api/r79/ap-control/')){update(r79ap);for(const key of ['enabled','allowManualDriving'])if(params.has(key))r79ap[key]=params.get(key)==='1';return send(r79ap);}
-    if(path.startsWith('/api/ulc/')||path.startsWith('/api/lab/auto-lane-change/')){update(ulc);if(params.has('enabled'))ulc.uiAutoLaneChangeEnabled=params.get('enabled')==='1';if(params.has('confirm'))ulc.stalkConfirmEnabled=ulc.ulcNoConfirmEnabled=params.get('confirm')==='1';if(params.has('timing'))ulc.stalkConfirmTimingMode=Number(params.get('timing'))===1?1:0;ulc.stalkConfirmGateOpen=ulc.stalkConfirmEnabled&&(ulc.stalkConfirmTimingMode===1||apActive);return send(ulc);}
-    if(path==='/api/summon/stats')return send(summon);if(path==='/api/summon/tlssc-enable'){summon.tlssc=true;homeSlow.summon.tlssc=true;return send(summon);}if(path==='/api/summon/tlssc-disable'){summon.tlssc=false;homeSlow.summon.tlssc=false;return send(summon);}if(path==='/api/summon/tlssc-highway-gate'){summon.tlsscHighwayGateEnabled=params.get('enabled')==='1';return send(summon);}if(path==='/api/summon/tlssc-noa-block'){summon.tlsscBlockInNoa=params.get('enabled')==='1';return send(summon);}
-    if(path.startsWith('/api/tlssc/')){if(path.endsWith('/enable'))summon.tlssc=true;if(path.endsWith('/disable'))summon.tlssc=false;if(params.has('enabled'))summon.tlssc=params.get('enabled')==='1';if(params.has('highway'))summon.tlsscHighwayGateEnabled=params.get('highway')==='1';if(params.has('noa'))summon.tlsscBlockInNoa=params.get('noa')==='1';homeSlow.summon.tlssc=summon.tlssc;return send({...summon,...r79});}
-    if(path.startsWith('/api/blinkA/')){update(blink);if(path.endsWith('/enable'))blink.enabled=true;if(path.endsWith('/disable'))blink.enabled=false;homeFast.blink.enabled=blink.enabled;homeSlow.blink.enabled=blink.enabled;return send(blink);}
-    if(path==='/api/country/update'){if(params.has('mode'))country.countryMode=Number(params.get('mode'));if(params.has('map'))country.mapMode=Number(params.get('map'));return send(country);}
-    if(path==='/api/pedalmap/stats'||path==='/api/pedalmap/set')return send({ok:true,supported:pedalMapSupported,mode:Number(params.get('mode')||0),selectedMode:Number(params.get('mode')||0),activeMode:0,state:'STOCK',enabled:false});
-    if(path.startsWith('/api/s3xy/device/action')){const device=s3xy.devices[Number(params.get('slot')||0)];if(device)device[params.get('gesture')+'Action']=params.get('action');return send({ok:true});}
-    if(path.startsWith('/api/lab/driver-window/'))return send({ok:true,supported:model!==6&&topology===2,available:topology===2,pending:false,framesSent:0,requests:0,completed:0,txOk:0,txFail:0,blocked:0,availability:'READY',lastResult:'DEMO'});
-    if(path==='/api/nag/h-profile/stats')return send({ok:true,config:{},presets:[],editable:true});
-    if(path==='/api/ota/status')return send({ok:true,busy:false,state:'IDLE'});
-    if(path==='/api/sys'||path==='/api/system/stats')return send({fwVersion:'3.30.0 DEMO',uptime:125000,freeHeap:180000});
-    if(/\.(csv|txt|bin)$/.test(path))return new Response(path.endsWith('.csv')?'timestamp,bus,id,data\n0,DEMO,0x339,0000000000000000\n':'Offline demo — no vehicle data',{status:200});
-
-    if(routePath==='/api/profile/status')return send(profile);
-    if(routePath==='/api/features/status')return send(features);
-    if(routePath==='/api/wifi/status')return send({ok:true,ssid:'T2CAN-DEMO',ip:'192.168.4.1',passwordIsDefault:false});
-    if(routePath==='/api/country/stats')return send(country);
-    if(routePath==='/api/country/update'){country.countryMode=Number(u.searchParams.get('mode'));return send(country);}
-    if(routePath==='/api/nag/config')return send(nag);
-    if(routePath==='/api/driver-monitoring/config'){
+    const u=new URL(raw,location.href);
+    if(u.pathname==='/api/profile/status')return send(profile);
+    if(u.pathname==='/api/features/status')return send(features);
+    if(u.pathname==='/api/wifi/status')return send({ok:true,ssid:'T2CAN-DEMO',ip:'192.168.4.1',passwordIsDefault:false});
+    if(u.pathname==='/api/country/stats')return send(country);
+    if(u.pathname==='/api/country/update'){country.countryMode=Number(u.searchParams.get('mode'));return send(country);}
+    if(u.pathname==='/api/nag/config')return send(nag);
+    if(u.pathname==='/api/driver-monitoring/config'){
       if(u.searchParams.has('enabled'))driverMonitoring.enabled=u.searchParams.get('enabled')==='1';
       driverMonitoring.active=driverMonitoring.enabled&&apActive;
       return send(driverMonitoring);
     }
-    if(routePath==='/api/vision-control/stats')return send(visionControl);
-    if(routePath==='/api/vision-control/update'){
+    if(u.pathname==='/api/vision-control/stats')return send(visionControl);
+    if(u.pathname==='/api/vision-control/update'){
       if(u.searchParams.has('disabled'))visionControl.requestDisabled=u.searchParams.get('disabled')==='1';
       if(u.searchParams.has('bus'))visionControl.bus=Number(u.searchParams.get('bus'))===1?1:0;
       visionControl.gateOpen=visionControl.requestDisabled&&apActive;
       visionControl.state=!visionControl.requestDisabled?'OFF':apActive?'READY':'WAIT_AP';
       return send(visionControl);
     }
-    if(routePath==='/api/nag/stats')return send(nagStats);
-    if(routePath==='/api/nag/update'){
+    if(u.pathname==='/api/nag/stats')return send(nagStats);
+    if(u.pathname==='/api/nag/update'){
       if(u.searchParams.has('ignoreApState'))nag.ignoreApState=u.searchParams.get('ignoreApState')==='1';
       if(u.searchParams.has('enabled'))nag.enabled=u.searchParams.get('enabled')==='1';
       if(u.searchParams.has('pauseAtZeroSpeed'))nag.pauseAtZeroSpeed=u.searchParams.get('pauseAtZeroSpeed')==='1';
@@ -790,8 +693,8 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
       scroll.sequenceName=scroll.nagTsl9Selected?'V8.2 +1 / 0 / -1 / 0':'UP / DOWN';
       return send(nag);
     }
-    if(routePath==='/api/ap-right-scroll/stats')return send(scroll);
-    if(routePath==='/api/ap-right-scroll/update'){
+    if(u.pathname==='/api/ap-right-scroll/stats')return send(scroll);
+    if(u.pathname==='/api/ap-right-scroll/update'){
       if(u.searchParams.has('enabled'))scroll.enabled=u.searchParams.get('enabled')==='1';
       if(u.searchParams.has('intervalSeconds'))scroll.intervalSeconds=Number(u.searchParams.get('intervalSeconds'));
       if(u.searchParams.has('visualRepeatSeconds'))scroll.visualRepeatSeconds=Number(u.searchParams.get('visualRepeatSeconds'));
@@ -800,23 +703,23 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
       scroll.gateOpen=scroll.enabled&&apActive;
       return send(scroll);
     }
-    if(routePath==='/api/nag/mode'){nag.mode=Number(u.searchParams.get('m'));return send(nag);}
-    if(routePath==='/api/s3xy/stats')return send(s3xy);
-    if(routePath==='/api/r79/stats')return send(r79);
-    if(routePath==='/api/snapshot'){
+    if(u.pathname==='/api/nag/mode'){nag.mode=Number(u.searchParams.get('m'));return send(nag);}
+    if(u.pathname==='/api/s3xy/stats')return send(s3xy);
+    if(u.pathname==='/api/r79/stats')return send(r79);
+    if(u.pathname==='/api/snapshot'){
       const groups=u.searchParams.get('groups');
       if(groups==='home-fast')return send({fast:homeFast,...(u.searchParams.has('slow')?{slow:homeSlow}:{})});
       if(groups==='home-slow')return send(homeSlow);
       if(groups==='lab-lite')return send({r79,alc:{alcValid:true,alcRaw:apActive?8:0,alcAgeMs:10,lane239Valid:true,lane239AgeMs:14,leftLaneExists:1,leftLineUsageRaw:2,leftForkRaw:0,rightLaneExists:1,rightLineUsageRaw:2,rightForkRaw:0},dmsNag:driverMonitoring});
-      if(groups==='settings-lite')return send({system:{fwVersion:'3.30.0 DEMO'},blink:{delayMs:300},summon:{sessionActive:false},s3xy,lab3f8:{alcMode:0},r79});
-      if(groups==='system')return send({system:{fwVersion:'3.30.0 DEMO'}});
+      if(groups==='settings-lite')return send({system:{fwVersion:'3.27.0'},blink:{delayMs:300},summon:{sessionActive:false},s3xy,lab3f8:{alcMode:0},r79});
+      if(groups==='system')return send({system:{fwVersion:'3.27.0'}});
       return send({});
     }
     return send({ok:true});
   };
 })();
-</script>
-<script id="lighting-preview">// Offline Lighting preview only: no vehicle or controller is contacted.
+
+// Offline Lighting preview only: no vehicle or controller is contacted.
 (()=>{
   const original=window.fetch;
   const saved={apForcedHighBeam:false,highBeamStrobe:false,rearFogStrobe:false,dynamicBrakeMode:0};
@@ -841,45 +744,95 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
     return reply({ok:true,...saved,supported,stalkSupported,bus:!supported?'Unavailable':model===1?'CAN B':'CAN A',apActive:state.ap!=='OFF',running:false,highBeamStrobeRunning:false,rearFogStrobeRunning:false,txOk:0,txFail:0});
   };
 })();
+
+// Offline Force injection settings; no CAN frame or TX is fabricated.
+(()=>{
+ const original=window.fetch;let force=false,interval=150;
+ const send=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}});
+ async function status(input,init){const s=await (await original(input,init)).json(),f=await (await original('/api/features/status')).json(),model=window.__t2PreviewState?.model??window.__t2ProfileId;return {...s,restoreForce:force,restoreIntervalMs:interval,restoreTxOk:0,restoreTxFail:0,restoreTemplateValid:false,tlsscRestore:!!f.tlsscRestore,restoreSupported:!!f.tlsscRestoreSupported,restoreBus:[1,6].includes(model)?'CAN A':'CAN B'};}
+ window.fetch=async(input,init={})=>{
+  const u=new URL(typeof input==='string'?input:input.url,location.href),path=u.pathname.replace(/^\/[A-Za-z]:/,'');
+  if(path==='/api/lab/service-mode/stats')return send(await status(input,init));
+  if(path!=='/api/service-mode/force')return original(input,init);
+  window.__t2DemoRequests?.push({path,query:u.search,method:init.method||'GET'});
+  const enabled=u.searchParams.get('enabled'),raw=u.searchParams.get('intervalMs')??'',ms=Number(raw);
+  if(init.method!=='POST')return send({error:'method-not-allowed'},405);
+  if(!['0','1'].includes(enabled)||!/^\d{1,5}$/.test(raw)||ms<10||ms>60000)return send({error:'invalid-force-settings'},400);
+  const f=await (await original('/api/features/status')).json();if(enabled==='1'&&!f.tlsscRestoreSupported)return send({error:'restore-not-supported'},409);
+  force=enabled==='1';interval=ms;return send(await status('/api/lab/service-mode/stats',{}));
+ };
+})();
+
+(()=>{
+ const original=window.fetch;let enabled=false;
+ window.fetch=async(input,init={})=>{
+  const u=new URL(typeof input==='string'?input:input.url,location.href),path=u.pathname.replace(/^\/[A-Za-z]:/,'');
+  if(path!=='/api/r79/stats'&&path!=='/api/r79/smart-summon')return original(input,init);
+  const supported=(window.__t2PreviewState?.model??window.__t2ProfileId)!==6;
+  if(path.endsWith('/smart-summon')){
+   window.__t2DemoRequests?.push({path,query:u.search,method:init.method||'GET'});
+   const raw=u.searchParams.get('enabled');let error=init.method!=='POST'?'method-not-allowed':!['0','1'].includes(raw)?'invalid-enabled':raw==='1'&&!supported?'0x3F8-not-supported-on-model-sx':'';
+   if(error)return new Response(JSON.stringify({error}),{status:error==='method-not-allowed'?405:error==='invalid-enabled'?400:409,headers:{'Content-Type':'application/json'}});
+   enabled=raw==='1';
+  }
+  const s=await(await original('/api/r79/stats')).json();return new Response(JSON.stringify({...s,smartSummonSupported:supported,smartSummonEnabled:enabled&&supported}),{status:200,headers:{'Content-Type':'application/json'}});
+ };
+})();
+
+// v3.31 features: SmartShift, summon range unlock, TLSSC no-reboot replay telemetry.
+(()=>{
+ const original=window.fetch;
+ const send=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}});
+ const ss={enabled:false,protocol:'AUTO',requireSeatbelt:true,requireSteering:false,steeringFallback:false,parkSteeringFallback:false,maxSpeedKph:8,hardCutSpeedKph:10,cooldownMs:200,parkConfirmDeg:15,driveReverseConfirmDeg:30,obstacleConfirmDeg:30,obstacleThresholdCm:60};
+ let sruOn=false;
+ const ssStats=()=>({ok:true,schema:'t2can.gear-shift.control.v1',executionEnabled:ss.enabled,displayOnly:!ss.enabled,controlPermission:ss.enabled,profileSupported:true,protocol:ss.protocol,source:'',target:'NONE',reason:ss.enabled?'NO_CANDIDATE':'DISABLED',state:ss.enabled?'IDLE':'DISABLED',config:{...ss},prearm:{ready:false,candidate:'NONE',source:'NONE',reason:'INPUT_MISSING',rule:'NONE'},templates:{v12:{seen:true,count:42,ready:true,ageMs:12,data:'8C 03 01'},v13V14:{seen:false,count:0,ready:false,ageMs:null,data:''}},safety:{gearRaw:1,driverBrakeRaw:0,brakeApplyRaw:0,acceleratorRaw:0,speedCentiKph:0,speedValid:true,brakeEpoch:0,brakeEpochValid:false,brakeEdge:false,buckleRaw:2,leftFront:2,leftRear:2,rightFront:2,rightRear:2,trunk:2},engine:{sends:0,confirmations:0,failures:0,fromGear:0,target:'NONE',lastCanId:0,lastDlc:0,lastData:''}});
+ const sruStats=()=>({ok:true,sru:{enabled:sruOn,supported:true,stockFresh:false,locFresh:true,active:false,rx309:120,rx3db:0,echoOk:0,echoFail:0,hbOk:0,hbFail:0,busy:0,gated:0,carLat:31000000,carLon:121000000,phoneLat:0,phoneLon:0,stockM:-1,lastErr:0}});
+ window.fetch=async(input,init={})=>{
+  const u=new URL(typeof input==='string'?input:input.url,location.href),path=u.pathname.replace(/^\/[A-Za-z]:/,'');
+  if(path==='/api/lab/service-mode/stats'){const r=await original(input,init);const s=await r.json();return send({...s,eap:{cacheValid:true,cacheLen:6,persisted:true,replayOk:12,replayFail:0,replayBusy:0,replaySkip:0,burst:12,wakeRearms:1,echoOk:true,lastErr:0,lastErrName:'OK',windowExpired:false,bus:'CAN B'}});}
+  if(path==='/api/smartshift/stats')return send(ssStats());
+  if(path==='/api/smartshift/update'){if(init.method!=='POST')return send({error:'method-not-allowed'},405);for(const[k,v]of u.searchParams){if(k==='enabled')ss.enabled=v==='1';else if(k==='protocol')ss.protocol=v;else if(k in ss)ss[k]=['requireSeatbelt','requireSteering','steeringFallback','parkSteeringFallback'].includes(k)?v==='1':Number(v);}return send(ssStats());}
+  if(path==='/api/summon-range/stats')return send(sruStats());
+  if(path==='/api/summon-range/update'){if(init.method!=='POST')return send({error:'method-not-allowed'},405);sruOn=u.searchParams.get('enabled')==='1';return send(sruStats());}
+  return original(input,init);
+ };
+})();
 </script>
-
-
-<script id="dcas-preview">(()=>{const original=window.fetch,key='dcas-pr33-'+location.pathname;let config={dcas:true,addw:false,enabled:false,percent:10,profile:255};try{Object.assign(config,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){}if(![0,5,10].includes(Number(config.percent)))config.percent=10;if(![255,0,1,2,3,4].includes(Number(config.profile)))config.profile=255;const send=(s,status=200)=>new Response(JSON.stringify(s),{status,headers:{'Content-Type':'application/json'}});window.fetch=async(input,init={})=>{const u=new URL(typeof input==='string'?input:input.url,location.href),path=u.pathname.replace(/^\/[A-Za-z]:/,'');if(path!=='/api/max-offset/stats'&&path!=='/api/max-offset/update')return original(input,init);const model=window.__t2PreviewState?.model??window.__t2ProfileId??3;const supported=model!==6;if(path.endsWith('/update')){if(init.method!=='POST')return send({error:'method-not-allowed'},405);if(!supported)return send({error:'unsupported-profile'},409);window.__t2DemoRequests?.push({path,query:u.search,method:init.method});const q=u.searchParams;if(![...q.keys()].length||[...q.keys()].some(k=>!['dcas','enabled','addw','percent','profile'].includes(k)))return send({error:'invalid-setting'},400);for(const k of ['dcas','enabled','addw'])if(q.has(k)&&!['0','1','false','true'].includes(q.get(k)))return send({error:'invalid-bool'},400);if(q.has('percent')&&![0,5,10].includes(Number(q.get('percent'))))return send({error:'invalid-percent'},400);if(q.has('profile')&&![255,0,1,2,3,4].includes(Number(q.get('profile'))))return send({error:'invalid-profile'},400);for(const k of ['dcas','enabled','addw'])if(q.has(k))config[k]=q.get(k)==='1'||q.get(k)==='true';for(const k of ['percent','profile'])if(q.has(k))config[k]=Number(q.get(k));try{localStorage.setItem(key,JSON.stringify(config))}catch(e){}}const active=window.__t2PreviewState?.ap;return send({...config,supported,apActive:active==='AUTOSTEER'||active==='NOA',aAllowed:true,bAllowed:model!==1,aFresh:true,bFresh:model!==1,aDcas:1,bDcas:1,aAddwAllowed:supported,bAddwAllowed:supported,aAddw:1,bAddw:1,aOffset:5,bOffset:5,aProfile:1,bProfile:1,dcasTxOk:0,dcasTxFail:0,mux2TxOk:0,mux2TxFail:0});};})();</script>
 </head>
 <body class="t2-2027" data-ap="STANDBY">
-<details aria-label="预览控制" id="t2PreviewControls"><summary>演示控制 · 模拟车辆</summary>
-  <div class="previewControlsEyebrow">T2CAN · 演示</div>
-  <div class="previewControlsTitle">离线控制面板演示</div>
-  <div class="previewControlsLabel">AP 状态</div>
-  <div aria-label="AP 状态" class="previewApChoices" role="group">
-    <button data-preview-ap="OFF" type="button">关闭</button>
-    <button data-preview-ap="AUTOSTEER" type="button">自动辅助转向</button>
+<aside aria-label="Preview controls" id="t2PreviewControls">
+  <div class="previewControlsEyebrow">PREVIEW CONTROLS</div>
+  <div class="previewControlsTitle">Home simulator</div>
+  <div class="previewControlsLabel">AP state</div>
+  <div aria-label="AP state" class="previewApChoices" role="group">
+    <button data-preview-ap="OFF" type="button">OFF</button>
+    <button data-preview-ap="AUTOSTEER" type="button">AUTOSTEER</button>
     <button data-preview-ap="NOA" type="button">NOA</button>
   </div>
-  <div class="previewControlsLabel">车型</div>
-  <div aria-label="车型" class="previewModelChoices" role="group">
-    <button data-preview-model="6" type="button">Model S/X MCU2 HW3</button>
-    <button data-preview-model="1" type="button">Model Y/YL 2026</button>
+  <div class="previewControlsLabel">Vehicle model</div>
+  <div aria-label="Vehicle model" class="previewModelChoices" role="group">
+    <button data-preview-model="1" type="button">Model Y L</button>
     <button data-preview-model="2" type="button">Y Juniper</button>
-    <button data-preview-model="3" type="button">Y 旧款</button>
+    <button data-preview-model="3" type="button">Y Legacy</button>
     <button data-preview-model="4" type="button">3 Highland</button>
-    <button data-preview-model="5" type="button">3 旧款</button>
+    <button data-preview-model="5" type="button">3 Legacy</button>
   </div>
-  <div class="previewControlsLabel">CAN 拓扑</div>
-  <div aria-label="CAN 拓扑" class="previewTopologyChoices" role="group">
-    <button data-preview-topology="1" type="button">PARTY + VH</button>
-    <button data-preview-topology="2" type="button">车身 + 底盘</button>
-    <button data-preview-topology="3" type="button">PARTY + 底盘</button>
+  <div class="previewControlsLabel">CAN topology</div>
+  <div aria-label="CAN topology" class="previewTopologyChoices" role="group">
+    <button data-preview-topology="1" type="button">Party + VH</button>
+    <button data-preview-topology="2" type="button">Body + Chassis</button>
+    <button data-preview-topology="3" type="button">Party + Chassis</button>
   </div>
   <div id="previewTurnWrap">
-    <div class="previewControlsLabel">转向灯控制方式</div>
-    <div aria-label="转向灯控制方式" class="previewTurnChoices" role="group">
-      <button data-preview-turn="1" type="button">转向拨杆</button>
-      <button data-preview-turn="2" type="button">无拨杆</button>
+    <div class="previewControlsLabel">Turn controls</div>
+    <div aria-label="Turn controls" class="previewTurnChoices" role="group">
+      <button data-preview-turn="1" type="button">Stalk</button>
+      <button data-preview-turn="2" type="button">Stalkless</button>
     </div>
   </div>
-  <p class="previewControlsNote">仅供预览。选择不会更改固件设置或发送 CAN 报文。</p>
-<div class="previewControlsNote">仅使用模拟数据。按钮不会连接车辆或控制器。</div></details>
+  <p class="previewControlsNote">Preview data only. Selection does not change firmware settings or send CAN.</p>
+</aside>
+
 <section aria-label="车辆配置设置" class="setupShell" id="vehicleSetup">
 <div class="setupInner">
 <div class="setupTop"><div class="setupBrand">TESLA 解锁</div><div class="setupMode" id="setupModeLabel">配置模式</div></div>
@@ -979,6 +932,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 <section class="card" id="experimentalSettingsCard">
 <div class="listrow clickable modelSMenuHidden" data-panel="panelVisionControl"><div><div class="listkey">视觉限速控制</div><div class="listdesc">请求关闭视觉限速控制。</div></div><div class="rowRight"><span class="value" id="visionControlRowState">关闭</span><span class="chev">›</span></div></div>
 <div class="listrow clickable" data-panel="panelR79"><div><div class="listkey">R79 模式</div><div class="listdesc">选择 R79 覆盖模式及应用时机。</div></div><span class="chev">›</span></div>
+<div class="listrow clickable" data-panel="panelSmartShift"><div><div class="listkey">自动换挡（实验）</div><div class="listdesc">踩刹车打方向自动换挡</div></div><div class="rowRight"><span class="value" id="smartShiftRowState">OFF</span><span class="chev">›</span></div></div>
 
 <div class="listrow clickable" data-panel="panelCountry" id="countryOverrideSettingsRow"><div><div class="listkey">国家 / 地图</div><div class="listdesc">更改国家和地图信号。</div></div><div class="rowRight"><span class="value" id="countryOverrideRowState">原厂 / 原厂</span><span class="chev">›</span></div></div>
 <div class="listrow clickable modelSMenuHidden" data-panel="panelUlc"><div><div class="listkey">变道</div><div class="listdesc" id="setAlcDesc">非高速公路变道</div></div><span class="chev">›</span></div>
@@ -1076,7 +1030,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 
 </div>
 <section class="panel" id="panelServiceModeSettings"><div class="panelin"><div class="paneltop"><button aria-label="返回" class="backbtn"><svg aria-hidden="true" class="backIcon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button><div class="paneltitle">设置</div></div><div class="panelHero">服务模式</div><div class="panelSub" id="serviceModeBus">车身</div><section class="card" id="serviceModeSection"><div class="labControlRow"><div><div class="labControlTitle">开启服务模式</div><div class="labControlSub">0x339 · DLC 8</div></div><button type="button" class="btn" id="serviceModeEnter" disabled>开启</button></div><div class="softNote" id="serviceModeStatus" role="status" aria-live="polite">等待 BODY 总线可用。</div></section><div class="sectionhead dangerZoneHead" id="bannedDangerHead"><div class="sectiontitle"><span class="statusTag">危险</span></div><div class="sectionnote"></div></div><section class="card bannedDangerZone" id="bannedDangerZone">
-<div class="listrow vehicleStatusRestore" id="tlsscRestoreRow"><div><div class="listkey dangerKey">恢复 TLSSC</div><div class="listdesc dangerDesc" id="tlsscRestoreDesc">TLSSC 恢复覆盖可能导致封禁</div></div><label class="toggle"><input id="tlsscRestoreToggle" type="checkbox"/><span class="track"></span></label></div>
+<div class="listrow vehicleStatusRestore" id="tlsscRestoreRow"><div><div class="listkey dangerKey">恢复 TLSSC</div><div class="listdesc dangerDesc" id="tlsscRestoreDesc">TLSSC 恢复覆盖可能导致封禁</div></div><label class="toggle"><input id="tlsscRestoreToggle" type="checkbox"/><span class="track"></span></label></div><div class="listrow vehicleStatusRestore" id="tlsscNoRebootRow"><div><div class="listkey dangerKey">免重启补发</div><div class="listdesc dangerDesc">随 TLSSC Restore 生效 · 上电/唤醒缓存补发 0x331</div></div><div class="rowRight"><span class="value" id="tlsscNoRebootState">—</span></div></div>
 <div class="body"><div class="r"><span>恢复发送成功 / 失败</span><span id="chinaRestoreTx">—</span></div></div>
 
 
@@ -1330,7 +1284,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 
 <section class="card tuUiHidden" id="r79Hw3Wrap"><div class="settingToggleRow"><div><div class="listkey">V12 / V13 HW3</div><div class="listdesc">旧款 Model 3 / Y · 关闭：bit47 强制为 1 · 开启：原厂值</div></div><label class="toggle"><input aria-label="V12 / V13 HW3" id="r79Hw3Toggle" type="checkbox" disabled/><span class="track"></span></label></div><div class="softNote tuUiHidden" id="r79Hw3SaveState" role="status">正在载入已保存设置…</div><div class="body"><div class="r"><span class="rk2">R79 bit47 · RX → TX</span><span id="r79Bit47Value">—</span></div></div></section>
 <section class="card" id="r79SummonCard"><div class="summonCardHeader"><div class="sectiontitle">召唤</div></div>
-<div class="labControlRow"><div><div class="labControlTitle">禁用 EU/召唤注入</div><div class="labControlSub">在 P 挡或召唤期间阻止所有总线上的注入。</div></div><label class="toggle"><input aria-label="禁用 EU/召唤注入" id="r79BlockPark" type="checkbox" disabled/><span class="track"></span></label></div><div class="softNote" id="r79ParkBlockStatus" role="status">加载中…</div></section>
+<div class="labControlRow"><div><div class="labControlTitle">禁用 EU/召唤注入</div><div class="labControlSub">在 P 挡或召唤期间阻止所有总线上的注入。</div></div><label class="toggle"><input aria-label="禁用 EU/召唤注入" id="r79BlockPark" type="checkbox" disabled/><span class="track"></span></label></div><div class="softNote" id="r79ParkBlockStatus" role="status">加载中…</div><div class="labControlRow"><div><div class="labControlTitle">无限距离召唤</div><div class="labControlSub">用车自身 GPS 覆盖手机位置（0x3DB），取消约 30 米停车；松手即停保留。</div></div><label class="toggle"><input aria-label="无限距离召唤" id="sruToggle" type="checkbox" disabled/><span class="track"></span></label></div><div class="softNote" id="sruStatus" role="status">…</div></section>
 <section class="card"><div class="labControlRow"><div><div class="labControlTitle">R79 模式</div></div><select aria-label="R79 模式" class="selectArrow labSelect" id="r79Mode"><option value="1">模式 1</option><option value="2">模式 2</option></select></div><div class="labControlRow"><div><div class="labControlTitle">R79 bit18</div><div class="labControlSub" id="r79Bit18Desc">默认原厂值</div></div><select aria-label="R79 bit18 策略" class="selectArrow labSelect" id="r79Bit18Mode"><option value="0">原厂值</option><option value="1">强制为 0</option></select></div><div id="r79Mode1Controls"><div class="labControlRow"><div><div class="labControlTitle">模式 1 MUX1 TX</div><div class="labControlSub">等待 2 毫秒</div></div><select aria-label="模式 1 MUX1 发送等待时间" class="selectArrow labSelect" id="r79Mode1TxWait"><option value="0">快速回显 · 0 毫秒</option><option selected value="1">等待 2 毫秒</option></select></div><div class="settingToggleRow"><div><div class="listkey">模式 1 MUX2 后重新注入</div><div class="listdesc">MUX2 后发送一次</div></div><label class="toggle"><input checked id="r79Mode1Reinject" type="checkbox"/><span class="track"></span></label></div><div class="fieldgrid"><div class="field full"><label>MUX2 后延迟（毫秒）</label><input id="r79Mode1DelayMs" inputmode="numeric" max="340" min="0" step="1" type="number" value="150"/></div></div><div class="controlgrid"><button class="btn primary" id="r79Mode1Apply" style="grid-column:1/-1">应用</button></div></div><div class="tuUiHidden" id="r79Mode2Controls"><div class="settingToggleRow"><div><div class="listkey">模式 2 MUX2 重新注入</div><div class="listdesc">可选单次发送 · 不重试或清空队列</div></div><label class="toggle"><input id="r79Mode2Reinject" type="checkbox"/><span class="track"></span></label></div><div class="fieldgrid"><div class="field full"><label>MUX2 延迟（毫秒）</label><input id="r79Mode2DelayMs" inputmode="numeric" max="2000" min="0" step="1" type="number" value="150"/></div></div><div class="controlgrid"><button class="btn primary" id="r79Mode2Apply" style="grid-column:1/-1">应用时机</button></div></div></section>
 <section class="card"><div class="monitorHeader"><div class="labControlTitle">R79 原厂值监控</div><div class="labControlSub" style="margin-top:4px">只读显示 CAN B 最近一次实际收到的 0x3FD MUX1 报文中的数值。</div></div>
 <div class="labValueGrid"><div class="labValue"><div class="labValueK">原厂 BIT19</div><div class="labValueV" id="countryR79StockBit19">—</div></div><div class="labValue"><div class="labValueK">原厂 BIT47</div><div class="labValueV" id="countryR79StockBit47">—</div></div></div>
@@ -1374,7 +1328,28 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 <section class="card"><div class="listrow"><div><div class="listkey">固件版本：</div><strong id="sysFw">—</strong></div></div>
 <div class="listrow"><div style="min-width:0"><div class="listkey">源代码：</div><a href="https://github.com/06066060606060/t2can-universal-unlock" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">https://github.com/06066060606060/t2can-universal-unlock</a></div></div>
 <div class="listrow"><div style="min-width:0"><div class="listkey">项目 Discord：</div><a href="https://discord.gg/u8AvvVbJSm" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">https://discord.gg/u8AvvVbJSm</a></div></div></section></div></section>
-<section class="panel" id="panelLanguage"><div class="panelin"><div class="paneltop"><button aria-label="返回" class="backbtn">‹</button><div class="paneltitle">设置</div></div><div class="panelHero">语言</div><div class="panelSub">选择仪表板语言。</div><section class="card"><div class="labControlRow"><div><div class="labControlTitle">语言</div></div><select aria-label="语言" class="selectArrow labSelect" id="dashboardLanguageSelect" disabled><option value="en">English</option><option value="zh-CN" selected>简体中文</option><option value="zh-TW">繁體中文</option></select></div><div class="softNote" id="dashboardLanguageStatus" role="status">正在载入…</div></section></div></section>
+<section class="panel" id="panelSmartShift"><div class="panelin"><div class="paneltop"><button aria-label="Back" class="backbtn">‹</button><div class="paneltitle">设置</div></div><div class="panelHero">自动换挡</div><div class="panelSub">踩住刹车，方向盘向左/右打过去自动换挡。一次刹车只发一帧。实验功能，需实车验证。</div>
+<section class="card">
+<div class="settingToggleRow"><div><div class="listkey">启用</div><div class="listdesc" id="ssState">…</div></div><label class="toggle"><input id="ssEnabled" type="checkbox"/><span class="track"></span></label></div>
+<div class="labControlRow"><div><div class="labControlTitle">协议</div><div class="labControlSub">AUTO 按原厂模板选 0x229（老款）或 0x678（焕新）</div></div><select aria-label="Protocol" class="selectArrow labSelect" id="ssProtocol"><option value="AUTO">AUTO</option><option value="V12">V12 · 0x229</option><option value="V13V14">V13V14 · 0x678</option></select></div>
+<div class="settingToggleRow"><div><div class="listkey">需要系安全带</div></div><label class="toggle"><input id="ssSeatbelt" type="checkbox"/><span class="track"></span></label></div>
+<div class="settingToggleRow"><div><div class="listkey">雷达候选需方向盘确认</div><div class="listdesc">D/R 雷达候选需要方向盘确认</div></div><label class="toggle"><input id="ssRequireSteer" type="checkbox"/><span class="track"></span></label></div>
+<div class="settingToggleRow"><div><div class="listkey">D/R 手动方向盘兜底</div><div class="listdesc">踩住刹车时按方向盘相对角度触发</div></div><label class="toggle"><input id="ssSteerFallback" type="checkbox"/><span class="track"></span></label></div>
+<div class="settingToggleRow"><div><div class="listkey">P 档手动方向盘</div><div class="listdesc">仅老款 Y：已校准的泊车角度门</div></div><label class="toggle"><input id="ssParkSteer" type="checkbox"/><span class="track"></span></label></div>
+<div class="fieldgrid"><div class="field"><label>动作上限 (KM/H)</label><input id="ssMaxKph" inputmode="numeric" max="8" min="0" step="1" type="number"/></div><div class="field"><label>硬拒速度 (KM/H)</label><input id="ssHardCut" inputmode="numeric" max="30" min="1" step="1" type="number"/></div><div class="field"><label>冷却 (MS)</label><input id="ssCooldown" inputmode="numeric" max="10000" min="0" step="1" type="number"/></div><div class="field"><label>P 确认角度 (DEG)</label><input id="ssPDeg" inputmode="numeric" max="720" min="1" step="1" type="number"/></div><div class="field"><label>D/R 确认角度 (DEG)</label><input id="ssDrDeg" inputmode="numeric" max="720" min="1" step="1" type="number"/></div><div class="field"><label>障碍角度 (DEG)</label><input id="ssObstacleDeg" inputmode="numeric" max="720" min="1" step="1" type="number"/></div><div class="field full"><label>障碍阈值 (CM)</label><input id="ssObstacleCm" inputmode="numeric" max="499" min="1" step="1" type="number"/></div></div>
+<div class="controlgrid"><button class="btn primary" id="ssApply" style="grid-column:1/-1">应用</button></div>
+<div class="softNote" id="ssApplyStatus" role="status"></div>
+</section>
+<section class="card"><div class="monitorHeader"><div class="labControlTitle">实时状态</div></div><div class="body" style="margin-top:10px">
+<div class="r"><span class="rk2">原因 / 状态</span><span id="ssReason">—</span></div>
+<div class="r"><span class="rk2">候选 / 来源</span><span id="ssCandidate">—</span></div>
+<div class="r"><span class="rk2">0x229 模板</span><span id="ssTemplate">—</span></div>
+<div class="r"><span class="rk2">档位 / 刹车 / apply</span><span id="ssSafety">—</span></div>
+<div class="r"><span class="rk2">车速 (km/h)</span><span id="ssSpeed">—</span></div>
+<div class="r"><span class="rk2">发送 / 确认 / 失败</span><span id="ssEngine">—</span></div>
+</div></section>
+</div></section>
+<section class="panel" id="panelLanguage"><div class="panelin"><div class="paneltop"><button aria-label="返回" class="backbtn">‹</button><div class="paneltitle">设置</div></div><div class="panelHero">语言</div><div class="panelSub">选择仪表板语言。</div><section class="card"><div class="labControlRow"><div><div class="labControlTitle">语言</div></div><select aria-label="语言" class="selectArrow labSelect" id="dashboardLanguageSelect" disabled><option value="en">English</option><option value="zh-CN" selected>简体中文</option></select></div><div class="softNote" id="dashboardLanguageStatus" role="status">正在载入…</div></section></div></section>
 <section class="panel" id="panelOta"><div class="panelin"><div class="paneltop"><button aria-label="返回" class="backbtn"><svg aria-hidden="true" class="backIcon" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button><div class="paneltitle">设置</div></div><div class="panelHero">固件更新</div><div class="panelSub">上传 Arduino 应用程序 .bin 文件。刷写成功后，T-2CAN 会自动重启。</div>
 <section class="card"><div class="ota"><div class="otaFileRow"><input accept=".bin,application/octet-stream" aria-label="固件 .bin 文件" class="otaFileInput" id="otaFile" tabindex="-1" type="file"/><button aria-controls="otaFile" class="otaFileButton" id="otaChooseFile" type="button">选择 .bin 文件</button><span aria-live="polite" class="otaFileName" id="otaFileName">未选择文件</span></div><button class="btn primary full" id="otaUpload">上传并刷写</button><div class="progress" id="otaProgress"><i id="otaBar"></i></div><div class="otaMsg" id="otaMsg">请选择要上传的固件文件。</div></div></section>
 </div></section>
@@ -1409,7 +1384,7 @@ function closePanels(dir='back'){const shown=document.querySelector('.panel.show
 function panelBack(btn){const p=btn.closest('.panel');const target=p?.dataset.runtimeBack||p?.dataset.backTarget||'';if(target)openPanel(target,'','back');else closePanels('back')}
 document.querySelectorAll('[data-panel]').forEach(r=>r.onclick=()=>openPanel(r.dataset.panel));document.querySelectorAll('.backbtn').forEach(b=>b.onclick=()=>panelBack(b));
 $('nagAdvancedOpen').onclick=()=>{const card=$('nagAdvancedCard');const expanded=card.classList.toggle('tuUiHidden')===false;$('nagAdvancedOpen').setAttribute('aria-expanded',String(expanded));if(expanded)card.scrollIntoView({behavior:'smooth',block:'nearest'});};
-function setConn(good){document.querySelectorAll('[data-conn]').forEach(e=>{if(otaUiPhase==='uploading'){e.textContent="正在更新…";e.className='live busy';return}if(otaUiPhase==='rebooting'){e.textContent="正在重启…";e.className='live busy';return}if(otaUiPhase==='reconnecting'){e.textContent="正在重新连接…";e.className='live busy';return}if(downloadInProgress){e.textContent=downloadProgress===null?"正在下载…":`正在下载… ${downloadProgress}%`;e.className='live busy';return}e.textContent="演示 · 模拟数据";e.className='live'+(good?' ok':'')})}
+function setConn(good){document.querySelectorAll('[data-conn]').forEach(e=>{if(otaUiPhase==='uploading'){e.textContent="正在更新…";e.className='live busy';return}if(otaUiPhase==='rebooting'){e.textContent="正在重启…";e.className='live busy';return}if(otaUiPhase==='reconnecting'){e.textContent="正在重新连接…";e.className='live busy';return}if(downloadInProgress){e.textContent=downloadProgress===null?"正在下载…":`正在下载… ${downloadProgress}%`;e.className='live busy';return}e.textContent=good?"已连接":"已断开";e.className='live'+(good?' ok':'')})}
 function ok(){lastOk=Date.now();setConn(true)}setInterval(()=>{if(otaUiPhase!=='idle'){setConn(true);return}if(downloadInProgress){setConn(true);return}if(Date.now()-lastOk>4200)setConn(false)},700);
 async function downloadFile(url,name,label){if(downloadInProgress)return;downloadInProgress=true;downloadStartedAt=Date.now();downloadManaged=true;setDownloadProgress(0);try{const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error(response.status);lastOk=Date.now();const total=Math.max(0,Number(response.headers.get('Content-Length'))||0);if(response.body&&total>0){const reader=response.body.getReader(),parts=[];let done=0,lastPct=-1;for(;;){const r=await reader.read();if(r.done)break;if(!r.value)continue;parts.push(r.value);done+=r.value.byteLength;const pct=Math.min(99,Math.floor(done*100/total));if(pct!==lastPct){lastPct=pct;setDownloadProgress(pct)}}const blob=new Blob(parts,{type:response.headers.get('Content-Type')||'application/octet-stream'});parts.length=0;setDownloadProgress(100);saveDownloadedBlob(blob,name)}else{const blob=await response.blob();setDownloadProgress(100);saveDownloadedBlob(blob,name)};await new Promise(r=>setTimeout(r,250))}catch(e){}finally{downloadInProgress=false;downloadManaged=false;downloadProgress=null;setConn(Date.now()-lastOk<=4200);if(typeof forcePoll==='function')setTimeout(()=>forcePoll(),0)}}
 function setDownloadProgress(value){downloadProgress=value===null?null:Math.max(0,Math.min(100,Math.round(Number(value)||0)));setConn(true)}
@@ -1966,6 +1941,32 @@ async function fetchHomeSnapshot(forceSlow=false){
   }catch(e){}finally{pageSnapshotBusy=false}
 }
 
+let ssBusy=false,ssState=null;
+function renderSmartShift(s){ssState=s;const c=s.config||{};
+  $('ssEnabled').checked=!!s.executionEnabled;$('ssProtocol').value=s.protocol||'AUTO';
+  $('ssSeatbelt').checked=!!c.requireSeatbelt;$('ssRequireSteer').checked=!!c.requireSteering;
+  $('ssSteerFallback').checked=!!c.steeringFallback;$('ssParkSteer').checked=!!c.parkSteeringFallback;
+  if(!ssBusy){$('ssMaxKph').value=c.maxSpeedKph;$('ssHardCut').value=c.hardCutSpeedKph;$('ssCooldown').value=c.cooldownMs;$('ssPDeg').value=c.parkConfirmDeg;$('ssDrDeg').value=c.driveReverseConfirmDeg;$('ssObstacleDeg').value=c.obstacleConfirmDeg;$('ssObstacleCm').value=c.obstacleThresholdCm;}
+  $('ssState').textContent=(s.executionEnabled?'ON':'OFF')+' · '+(s.profileSupported?'profile OK':'profile unsupported');
+  $('ssReason').textContent=(s.reason||'—')+' / '+(s.state||'—');
+  const p=s.prearm||{};$('ssCandidate').textContent=(p.candidate||'NONE')+' / '+(p.source||'NONE');
+  const t=(s.templates||{}).v12||{};$('ssTemplate').textContent=t.seen?((t.ready?'READY':'seen')+' · '+t.count+' frames'):'WAITING';
+  const sf=s.safety||{};$('ssSafety').textContent=[sf.gearRaw,sf.driverBrakeRaw,sf.brakeApplyRaw].join(' / ');
+  $('ssSpeed').textContent=sf.speedValid?(sf.speedCentiKph/100).toFixed(1):'invalid';
+  const e=s.engine||{};$('ssEngine').textContent=(e.sends||0)+' / '+(e.confirmations||0)+' / '+(e.failures||0);
+  const row=$('smartShiftRowState');if(row)row.textContent=s.executionEnabled?'ON':'OFF';
+}
+async function fetchSmartShift(){if(ssBusy)return;try{const s=await jget('/api/smartshift/stats');if(!ssBusy)renderSmartShift(s);}catch(e){}}
+async function applySmartShift(){if(ssBusy)return;ssBusy=true;$('ssApplyStatus').textContent='Saving…';
+  const params=new URLSearchParams({enabled:$('ssEnabled').checked?'1':'0',protocol:$('ssProtocol').value,requireSeatbelt:$('ssSeatbelt').checked?'1':'0',requireSteering:$('ssRequireSteer').checked?'1':'0',steeringFallback:$('ssSteerFallback').checked?'1':'0',parkSteeringFallback:$('ssParkSteer').checked?'1':'0',maxKph:$('ssMaxKph').value,hardCutKph:$('ssHardCut').value,cooldownMs:$('ssCooldown').value,pDeg:$('ssPDeg').value,drDeg:$('ssDrDeg').value,obstacleDeg:$('ssObstacleDeg').value,obstacleCm:$('ssObstacleCm').value});
+  try{const s=await featurePostJson('/api/smartshift/update?'+params);renderSmartShift(s);$('ssApplyStatus').textContent='Saved.';}catch(e){$('ssApplyStatus').textContent='Save failed: '+String(e.message||e);}finally{ssBusy=false;}}
+$('ssApply').onclick=applySmartShift;
+let sruBusy=false;
+async function fetchSummonRange(){try{const s=await jget('/api/summon-range/stats');const u=s.sru||{};
+  $('sruToggle').disabled=sruBusy||!u.supported;$('sruToggle').checked=!!u.enabled;
+  $('sruStatus').textContent=(!u.supported?'unsupported':(u.active?'ACTIVE':u.enabled?'enabled · waiting stock 0x3DB':'off'))+' · dist '+(u.stockM>=0?u.stockM.toFixed(0)+' m':'—')+' · rx '+u.rx3db+'/'+u.rx309+' · echo/hb '+u.echoOk+'/'+u.hbOk;
+}catch(e){}}
+$('sruToggle').onchange=async e=>{const v=e.target.checked;sruBusy=true;try{await post('/api/summon-range/update?enabled='+(v?'1':'0'));}catch(err){}sruBusy=false;fetchSummonRange();};
 let serviceModeBusy=false,serviceModeState=null;
 function renderServiceMode(s){
   serviceModeState=s;
@@ -2359,11 +2360,11 @@ setInterval(()=>{
 },3000);
 
 let dashboardLanguageSaved=null,dashboardLanguageSaving=false;
-function renderDashboardLanguage(){const code=dashboardLanguageSaved?.language;$('dashboardLanguageSelect').disabled=dashboardLanguageSaving||!code;if(code){if(!dashboardLanguageSaving)$('dashboardLanguageSelect').value=code;$('dashboardLanguageSummary').textContent=code==='zh-TW'?'繁體中文':code==='zh-CN'?'简体中文':'English';}}
+function renderDashboardLanguage(){const code=dashboardLanguageSaved?.language;$('dashboardLanguageSelect').disabled=dashboardLanguageSaving||!code;if(code){if(!dashboardLanguageSaving)$('dashboardLanguageSelect').value=code;$('dashboardLanguageSummary').textContent=code==='zh-CN'?'简体中文':'English';}}
 async function fetchDashboardLanguage(){if(dashboardLanguageSaving)return;try{const s=await jget('/api/dashboard/language');if(dashboardLanguageSaving)return;dashboardLanguageSaved=s;renderDashboardLanguage();$('dashboardLanguageStatus').textContent="已保存";}catch(e){$('dashboardLanguageStatus').textContent="设置不可用";}}
 async function updateDashboardLanguage(){if(dashboardLanguageSaving||!dashboardLanguageSaved)return;const language=$('dashboardLanguageSelect').value;if(language===dashboardLanguageSaved.language)return;dashboardLanguageSaving=true;renderDashboardLanguage();$('dashboardLanguageStatus').textContent="正在切换语言…";try{dashboardLanguageSaved=await featurePostJson('/api/dashboard/language?'+new URLSearchParams({language}));if(window.__t2DemoLanguageNavigate)window.__t2DemoLanguageNavigate(language);else{location.hash='language';location.reload();}}catch(e){$('dashboardLanguageStatus').textContent="保存失败，请重试。";}finally{dashboardLanguageSaving=false;renderDashboardLanguage();}}
 $('dashboardLanguageSelect').onchange=updateDashboardLanguage;
-const pollLast={dcas:0,language:0,preheat:0,serviceMode:0,fsdSettings:0,driverMonitoringRecovery:0,isaSuppressionRecovery:0,nag:0,blink:0,sum:0,sys:0,s3:0,ulc:0,autoLc:0,country:0,r79:0,humanLab:0,pedalMap:0,homeSnap:0,settingsSnap:0,heartbeat:0};
+const pollLast={dcas:0,language:0,smartShift:0,summonRange:0,preheat:0,serviceMode:0,fsdSettings:0,driverMonitoringRecovery:0,isaSuppressionRecovery:0,nag:0,blink:0,sum:0,sys:0,s3:0,ulc:0,autoLc:0,country:0,r79:0,humanLab:0,pedalMap:0,homeSnap:0,settingsSnap:0,heartbeat:0};
 function activePanelId(){return document.querySelector('.panel.show')?.id||''}
 function pollDue(k,ms,fn,now,force=false){if(force||now-pollLast[k]>=ms){pollLast[k]=now;fn()}}
 function pollTick(force=false){
@@ -2373,12 +2374,13 @@ function pollTick(force=false){
     if(p==='panelNag')pollDue('nag',800,fetchNag,now,force);
     else if(p==='panelBlink')pollDue('blink',800,fetchBlink,now,force);
     else if(p==='panelLighting')pollDue('lighting',800,fetchLighting,now,force);
-    else if(p==='panelR79'){pollDue('r79',800,fetchR79,now,force);pollDue('r79ApControl',800,fetchR79ApControl,now,force);;pollDue('country',800,fetchCountryOverrideLab,now,force)}
+    else if(p==='panelR79'){pollDue('r79',800,fetchR79,now,force);pollDue('r79ApControl',800,fetchR79ApControl,now,force);;pollDue('country',800,fetchCountryOverrideLab,now,force);pollDue('summonRange',1500,fetchSummonRange,now,force)}
     else if(p==='panelTlssc')pollDue('sum',1200,fetchSum,now,force);
     else if(p==='panelDiag'){pollDue('sys',1600,fetchSys,now,force);pollDue('s3',1500,fetchS3,now,force)}
     else if(p==='panelWireless')pollDue('s3',1000,fetchS3,now,force);
     else if(p==='panelDevice'||p==='panelDeviceDiag'||p==='panelPair')pollDue('s3',800,fetchS3,now,force);
     else if(p==='panelOta'||p==='panelAbout')pollDue('sys',2500,fetchSys,now,force);
+    else if(p==='panelSmartShift')pollDue('smartShift',1000,fetchSmartShift,now,force);
     else if(p==='panelLanguage')pollDue('language',3000,fetchDashboardLanguage,now,force);
     else if(p==='panelServiceModeSettings')pollDue('serviceMode',1500,fetchServiceMode,now,force);
     else if(p==='panelBatteryPreheat')pollDue('preheat',1500,fetchPreheat,now,force);
@@ -2612,6 +2614,7 @@ setInterval(()=>{if(universalBootReady){pollTick(false);renderHeartbeatSnapshot(
     setupMessage();applyProfile(s);document.body.classList.remove('setup-active');
     await refreshFeatures();await fetchDriverMonitoringControl();await fetchIsaSuppressionControl();await fetchContinuousAp();await fetchVisionControlLab();
     universalBootReady=true;otaUiPhase='idle';if(s.nagSupported){try{await loadNag()}catch(e){}}
+    if(location.hash==='#smartshift'){showPage('settings');openPanel('panelSmartShift');}
     if(location.hash==='#language'){showPage('settings');openPanel('panelLanguage');}
     else forceHomeTop();
     forcePoll();
@@ -2709,14 +2712,15 @@ setInterval(()=>{if(universalBootReady){pollTick(false);renderHeartbeatSnapshot(
 })();</script>
 
 
-<script id="demo-controls">(()=>{
+<script id="v38-preview-controls-script">
+(()=>{
   const state=window.__t2PreviewState;
   if(!state)return;
   const q=id=>document.getElementById(id);
   function navigate(values){
     const url=new URL(location.href);
     const next={...state,...values};
-    if([1,6].includes(next.model))next.topology=1;
+    if(next.model===1)next.topology=1;
     else if(next.topology===1)next.topology=2;
     next.turn=next.topology===3?0:next.model===4?(next.turn===2?2:1):1;
     url.searchParams.set('previewAp',next.ap);
@@ -2739,11 +2743,11 @@ setInterval(()=>{if(universalBootReady){pollTick(false);renderHeartbeatSnapshot(
   document.querySelectorAll('#t2PreviewControls [data-preview-model]').forEach(button=>{
     const model=Number(button.dataset.previewModel);
     button.setAttribute('aria-pressed',String(model===state.model));
-    button.onclick=()=>navigate({model,topology:[1,6].includes(model)?1:2,turn:model===4?2:1});
+    button.onclick=()=>navigate({model,topology:model===1?1:2,turn:model===4?2:1});
   });
   document.querySelectorAll('#t2PreviewControls [data-preview-topology]').forEach(button=>{
     const topology=Number(button.dataset.previewTopology);
-    button.hidden=[1,6].includes(state.model)?topology!==1:topology===1;
+    button.hidden=state.model===1?topology!==1:topology===1;
     button.setAttribute('aria-pressed',String(topology===state.topology));
     button.onclick=()=>navigate({topology,turn:state.model===4?2:1});
   });
